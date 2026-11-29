@@ -14,30 +14,30 @@ import { HostPage } from "./call/HostPage.jsx";
 // color change is a one-line edit. (Game boards and pieces, the
 // breathing colors and the emotion chips keep their own colors.)
 const COLORS = {
-  // Vintage Victorian letterpress: dark brown ink on aged parchment.
-  bg: "#EADCBE",            // page background (aged parchment)
-  secondary: "#E2D1AE",     // deep sections: tip bubble, bands, inset boxes
-  surface: "#F3E8CF",       // cards and panels (lighter paper)
-  panel: "#F3E8CF",
-  panelHover: "#EADDBF",    // lighter panel or hover
-  playfield: "#F6EEDA",     // inset areas: inputs, canvases, game fields
-  ink: "#24170F",           // body text (brown-black ink)
-  muted: "#4A3626",         // captions, secondary text
-  faint: "#5C4733",
+  // An old Texas "wanted" poster: dark red-brown ink on tan, aged paper.
+  bg: "#E2C48E",            // page background (aged paper)
+  secondary: "#D9BA85",     // deep sections: tip bubble, bands, inset boxes
+  surface: "#EAD39E",       // cards and panels (the poster paper)
+  panel: "#EAD39E",
+  panelHover: "#E2C690",    // lighter panel or hover
+  playfield: "#F0DCA8",     // inset areas: inputs, canvases, game fields
+  ink: "#472317",           // text: dark red-brown ink, never faded
+  muted: "#4F2A1C",         // captions, secondary text (still dark)
+  faint: "#5C3524",
   good: "#3E5C2A",          // "correct answer" feedback in games (inky green)
   bad: "#8E2E1F",           // errors (inky red)
-  accent: "#2E1D12",        // dark brown ink: buttons, links, headings, icons
-  accentHover: "#3D2819",
-  accentPressed: "#1C110A",
-  onAccent: "#F3E8CF",      // parchment text on ink
-  line: withAlpha("#2E1D12", 0.35),       // borders and dividers
-  strongLine: withAlpha("#2E1D12", 0.6),  // button outlines
-  fieldBorder: withAlpha("#2E1D12", 0.65), // form fields and game tiles
-  edge: withAlpha("#2E1D12", 0.45),       // edges of cards and emotion chips
-  shadow: withAlpha("#2E1D12", 0.16),     // soft shadows
-  overlay: withAlpha("#EADCBE", 0.84),
-  cardBg: "#F3E8CF",
-  cardBorder: withAlpha("#2E1D12", 0.35),
+  accent: "#472317",        // ink: buttons, links, headings, icons
+  accentHover: "#5A2E1F",
+  accentPressed: "#33180F",
+  onAccent: "#F0DCA0",      // paper-coloured text on ink
+  line: withAlpha("#472317", 0.4),        // borders and dividers
+  strongLine: withAlpha("#472317", 0.65), // button outlines
+  fieldBorder: withAlpha("#472317", 0.7), // form fields and game tiles
+  edge: withAlpha("#472317", 0.5),        // edges of cards and emotion chips
+  shadow: withAlpha("#472317", 0.18),     // soft shadows
+  overlay: withAlpha("#E2C48E", 0.86),
+  cardBg: "#EED8A4",
+  cardBorder: withAlpha("#472317", 0.4),
 };
 // "#0E5A5F", 0.28 -> "rgba(14,90,95,0.28)"
 function withAlpha(hex, a) {
@@ -681,21 +681,50 @@ const GAME_COMPONENTS = { numbers: NumbersMemory, verbal: VerbalMemory, kims: Ki
 // tone for depth, and nothing else — no glow, no gradients, no
 // motion competing with the content.
 // =================================================================
-// The wooden board behind the posters: long streaky grain and plank seams.
-const WOOD_GRAIN = `url("data:image/svg+xml;utf8,${encodeURIComponent(
-  "<svg xmlns='http://www.w3.org/2000/svg' width='900' height='220'><filter id='w'><feTurbulence type='fractalNoise' baseFrequency='0.004 0.09' numOctaves='4' seed='5' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.16  0 0 0 0 0.08  0 0 0 0 0.03  0 0 0 1.1 -0.25'/></filter><rect width='100%' height='100%' filter='url(#w)'/></svg>"
-)}")`;
-const WOOD_PLANKS = "repeating-linear-gradient(180deg, transparent 0 166px, rgba(25, 12, 4, 0.55) 166px 168px, rgba(255, 220, 170, 0.08) 168px 169px, transparent 169px 170px)";
+// The wooden board behind the posters, after the reference photo:
+// weathered vertical planks in tan, charcoal and warm brown, with grain,
+// dark seams, a joint, knots and nail holes. One tile, repeated.
+const WOOD_TILE_SVG = [
+  "<svg xmlns='http://www.w3.org/2000/svg' width='1000' height='1000'>",
+  "<defs><filter id='grain' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.22 0.0045' numOctaves='4' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.14  0 0 0 0 0.09  0 0 0 0 0.05  0 0 0 1.6 -0.55'/></filter>",
+  "<filter id='fine' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.9 0.05' numOctaves='2' seed='9' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.07  0 0 0 0 0.05  0 0 0 0.9 -0.35'/></filter>",
+  "<filter id='soft'><feGaussianBlur stdDeviation='26'/></filter>",
+  "<radialGradient id='knot'><stop offset='0' stop-color='#1b1612'/><stop offset='0.45' stop-color='#3a2c22'/><stop offset='1' stop-color='#3a2c22' stop-opacity='0'/></radialGradient></defs>",
+  // Planks.
+  "<rect x='0' y='0' width='44' height='1000' fill='#8F735F'/>",
+  "<rect x='44' y='0' width='238' height='1000' fill='#C29A74'/>",
+  "<rect x='282' y='0' width='212' height='1000' fill='#4E4A47'/>",
+  "<rect x='494' y='0' width='252' height='1000' fill='#AE8F76'/>",
+  "<rect x='746' y='0' width='254' height='1000' fill='#6E4F43'/>",
+  // Weathered dark patches.
+  "<g filter='url(#soft)' fill='#3E3029' opacity='0.55'><ellipse cx='110' cy='640' rx='70' ry='160'/><ellipse cx='620' cy='640' rx='90' ry='190'/><ellipse cx='560' cy='140' rx='60' ry='120'/><ellipse cx='860' cy='760' rx='90' ry='220'/><ellipse cx='380' cy='420' rx='80' ry='260'/></g>",
+  "<g filter='url(#soft)' fill='#D8B48E' opacity='0.45'><ellipse cx='170' cy='300' rx='70' ry='200'/><ellipse cx='640' cy='420' rx='70' ry='160'/><ellipse cx='400' cy='760' rx='60' ry='150'/></g>",
+  // Grain.
+  "<rect width='1000' height='1000' filter='url(#grain)'/>",
+  "<rect width='1000' height='1000' filter='url(#fine)'/>",
+  // Seams between planks, with a faint lit edge, and one joint.
+  "<g fill='#241C17'><rect x='42' y='0' width='4' height='1000'/><rect x='279' y='0' width='5' height='1000'/><rect x='491' y='0' width='5' height='1000'/><rect x='743' y='0' width='5' height='1000'/><rect x='997' y='0' width='3' height='1000'/><rect x='284' y='566' width='210' height='3'/></g>",
+  "<g fill='#F2D9B8' opacity='0.14'><rect x='46' y='0' width='1' height='1000'/><rect x='284' y='0' width='1' height='1000'/><rect x='496' y='0' width='1' height='1000'/><rect x='748' y='0' width='1' height='1000'/></g>",
+  // Knots and nail holes.
+  "<ellipse cx='232' cy='498' rx='12' ry='16' fill='url(#knot)'/><ellipse cx='120' cy='890' rx='22' ry='18' fill='url(#knot)'/><ellipse cx='700' cy='22' rx='26' ry='18' fill='url(#knot)'/><ellipse cx='880' cy='292' rx='10' ry='8' fill='url(#knot)'/>",
+  "<g fill='#16120F'><circle cx='82' cy='74' r='4'/><circle cx='206' cy='40' r='3.5'/><circle cx='420' cy='142' r='3'/><circle cx='512' cy='376' r='3.5'/><circle cx='542' cy='626' r='3'/><circle cx='517' cy='838' r='3'/><circle cx='800' cy='436' r='3'/><circle cx='706' cy='812' r='4'/></g>",
+  "</svg>",
+].join("");
+const WOOD_GRAIN = `url("data:image/svg+xml;utf8,${encodeURIComponent(WOOD_TILE_SVG)}")`;
 
-// Grain for the parchment: fine brown noise, tiled.
+// The poster paper: fine grain, soft mottling, a lighter middle and
+// darker, browner edges (from the wanted-poster mockup).
 const PAPER_GRAIN = `url("data:image/svg+xml;utf8,${encodeURIComponent(
-  "<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.24  0 0 0 0 0.15  0 0 0 0 0.07  0 0 0 0.62 -0.12'/></filter><rect width='100%' height='100%' filter='url(#g)'/></svg>"
+  "<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.42  0 0 0 0 0.26  0 0 0 0 0.11  0 0 0 0.55 -0.1'/></filter><rect width='100%' height='100%' filter='url(#g)'/></svg>"
 )}")`;
+const PAPER_MOTTLE = `url("data:image/svg+xml;utf8,${encodeURIComponent(
+  "<svg xmlns='http://www.w3.org/2000/svg' width='700' height='700'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='0.011' numOctaves='4' seed='11' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.36  0 0 0 0 0.16  0 0 0 0.9 -0.32'/></filter><rect width='100%' height='100%' filter='url(#m)'/></svg>"
+)}")`;
+const PAPER_BG = `background-color: #EAD39E; background-image: ${PAPER_GRAIN}, ${PAPER_MOTTLE}, radial-gradient(ellipse at 50% 42%, rgba(248, 230, 175, 0.75) 0%, rgba(240, 220, 160, 0) 48%, rgba(170, 118, 62, 0.42) 100%); background-size: 320px 320px, 700px 700px, 100% 100%;`;
 
-// Aged paper behind every page: parchment, grain, a few faint stains and
-// darker worn edges. Also holds the "lp-ink" filter that gives headings
-// slightly irregular, worn letterpress edges, and draws the thin
-// double-line border round the page, like a printed poster.
+// The wooden board behind every page. Also holds the "lp-ink" filter that
+// gives headings a hint of an irregular printed edge (the letters stay
+// solid and dark).
 function CosmicBackground() {
   const c = COLORS;
   return (
@@ -706,10 +735,7 @@ function CosmicBackground() {
       <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true" focusable="false">
         <filter id="lp-ink" x="-2%" y="-10%" width="104%" height="120%">
           <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="edge" />
-          <feDisplacementMap in="SourceGraphic" in2="edge" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="rough" />
-          <feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="2" seed="8" result="wear" />
-          <feColorMatrix in="wear" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -14 10.3" result="holes" />
-          <feComposite in="rough" in2="holes" operator="in" />
+          <feDisplacementMap in="SourceGraphic" in2="edge" scale="1.1" xChannelSelector="R" yChannelSelector="G" />
         </filter>
       </svg>
     </>
@@ -1124,11 +1150,13 @@ function WriteToMeForm({ style, id, submitStyle }) {
 }
 
 // =================================================================
-// Home: one Victorian letterpress poster pinned to the board, sized to fit
-// the screen with no scrolling. Inside it: the tabs, Benjamin's picture
-// and name, "Life Coach" on a ribbon, WhatsApp, the holiday message, Talk
-// now, Mind Exercises and Brain Games, and the footer. All sizes are in
-// em, and the poster's font size is fitted to the window (see fitPoster).
+// Home: one poster in the style of an old Texas "wanted" poster, pinned to
+// the board and sized to fit the screen with no scrolling. Inside it: the
+// tabs, Benjamin's picture in a black frame and his name, a "Life Coach"
+// band, WhatsApp, the holiday message, Talk now, Mind Exercises and Brain
+// Games, and the footer. All sizes are in em, and the poster's font size
+// is fitted to the window (see fitPoster). The tabs and buttons sparkle
+// so it's clear they can be clicked.
 // =================================================================
 const HOME_HOLIDAY_OPENING = "You don't have to spend the holidays feeling alone. If you'd like someone to talk to, share a story with, or simply spend a little time having a friendly conversation, I'm here for you.";
 const HOME_HOLIDAY_CLOSING = [
@@ -1136,109 +1164,145 @@ const HOME_HOLIDAY_CLOSING = [
   "Let's share a conversation, a smile and a little happiness. Sometimes, a friendly voice can make all the difference.",
 ];
 const HOME_WHATSAPP_MESSAGE = "Hi Benjamin, I found your website and I'd like to talk.";
-// Room kept clear above the poster (the Christmas lights) and below it
-// when Diego and the snowman would otherwise sit on it.
+// Room kept clear above the poster (the Christmas lights).
 const POSTER_TOP = 30;
+const INK = COLORS.ink;
+
+// The sparkle on clickable tabs and buttons (used on every page).
+const SPARKLE_CSS = `
+  /* Sparkle: a soft golden glow that comes and goes, and two little stars
+     that twinkle at opposite corners, each element on its own beat. Only
+     opacity, transform and a drop-shadow change: nothing moves the layout. */
+  .lp-sparkle { position: relative; animation: lpGlow 2.6s ease-in-out infinite; animation-delay: var(--d, 0s); }
+  .lp-sparkle::before, .lp-sparkle::after {
+    content: "✦" / ""; position: absolute; font-size: 1.3em; line-height: 1; color: #FFF6C8; pointer-events: none;
+    text-shadow: 0 0 0.25em #FFC43A, 0 0 0.6em #FFB300, 0 0 1px #8A5A00; animation: lpTwinkle 2.6s ease-in-out infinite;
+  }
+  .lp-sparkle::before { top: -0.62em; right: -0.5em; animation-delay: var(--d, 0s); }
+  .lp-sparkle::after { bottom: -0.62em; left: -0.5em; animation-delay: calc(var(--d, 0s) - 1.3s); }
+  @keyframes lpGlow { 0%, 100% { filter: drop-shadow(0 0 0 rgba(255, 196, 64, 0)); } 50% { filter: drop-shadow(0 0 0.45em rgba(255, 190, 50, 0.95)); } }
+  @keyframes lpTwinkle { 0%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); } 40% { opacity: 1; transform: scale(1.15) rotate(45deg); } 60% { opacity: 1; transform: scale(0.9) rotate(70deg); } 85% { opacity: 0; transform: scale(0.2) rotate(90deg); } }
+  @keyframes lpHalo { 0% { opacity: 0.95; transform: scale(0.8); } 100% { opacity: 0; transform: scale(1.35); } }
+  @media (prefers-reduced-motion: reduce) {
+    .lp-sparkle, .lp-sparkle::before, .lp-sparkle::after, .lp-wa::before, .lp-wa-spark { animation: none; }
+    .lp-sparkle::before, .lp-sparkle::after, .lp-wa-spark { opacity: 1; transform: none; }
+    .lp-sparkle { filter: drop-shadow(0 0 0.3em rgba(255, 190, 50, 0.8)); }
+    .lp-tab, .lp-btn, .lp-wa { transition: none; }
+  }
+`;
 
 const HOME_CSS = `
   .lp-home { height: 100vh; height: 100dvh; width: 100%; box-sizing: border-box; padding-top: ${POSTER_TOP}px; overflow: hidden; display: flex; justify-content: center; align-items: flex-start; }
   .lp-poster {
-    position: relative; box-sizing: border-box; width: min(94vw, 680px); font-size: 14px; padding: 1.6em 2em 1.2em; color: ${COLORS.ink}; font-family: ${font.body}; text-align: center;
-    background-color: ${COLORS.surface}; background-image: ${PAPER_GRAIN}; background-size: 320px 320px;
-    border: 0.36em double ${COLORS.ink}; outline: 1px solid ${withAlpha(COLORS.ink, 0.8)}; outline-offset: -0.85em;
-    box-shadow: 0 18px 34px rgba(30, 16, 6, 0.5);
-    display: flex; flex-direction: column; align-items: center; gap: 0.62em;
+    position: relative; box-sizing: border-box; width: min(94vw, 680px); font-size: 14px; padding: 1em 1.9em 0.9em; color: ${INK}; font-family: ${font.body}; text-align: center;
+    ${PAPER_BG}
+    box-shadow: 0 18px 34px rgba(20, 12, 6, 0.6);
+    display: flex; flex-direction: column; align-items: center; gap: 0.58em;
   }
   .lp-poster .lp-pin { top: -0.75em; }
-  .lp-corner { position: absolute; width: 1.9em; height: 1.9em; color: ${COLORS.ink}; }
-  .lp-corner.tl { top: 0.55em; left: 0.55em; } .lp-corner.tr { top: 0.55em; right: 0.55em; transform: scaleX(-1); }
-  .lp-corner.bl { bottom: 0.55em; left: 0.55em; transform: scaleY(-1); } .lp-corner.br { bottom: 0.55em; right: 0.55em; transform: scale(-1, -1); }
   .lp-ink { filter: url(#lp-ink); }
   .lp-poster h1, .lp-poster h2, .lp-poster p { margin: 0; }
+  .lp-frameline { width: 100%; height: 1.5em; color: ${INK}; display: block; }
+  .lp-frameline.bottom { transform: scaleY(-1); }
 
-  .lp-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4em; margin-bottom: 0.2em; }
+  .lp-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.55em 0.6em; padding: 0.35em 0 0.15em; }
   .lp-tab {
     display: inline-flex; align-items: center; justify-content: center; min-height: 2.1em; padding: 0 0.8em; box-sizing: border-box; text-decoration: none;
-    font-family: ${font.display}; font-weight: 700; font-size: 0.82em; letter-spacing: 0.1em; text-transform: uppercase; color: ${COLORS.ink};
-    border: 1px solid ${COLORS.ink}; background: transparent; transition: background 0.15s ease, color 0.15s ease;
+    font-family: ${font.display}; font-weight: 700; font-size: 0.82em; letter-spacing: 0.1em; text-transform: uppercase; color: ${INK};
+    border: 1.5px solid ${INK}; background: transparent; transition: background 0.15s ease, color 0.15s ease;
   }
-  .lp-tab:hover, .lp-tab[aria-current="page"] { background: ${COLORS.ink}; color: ${COLORS.surface}; }
+  .lp-tab:hover, .lp-tab[aria-current="page"] { background: ${INK}; color: ${COLORS.onAccent}; }
   .lp-tab svg { width: 1.25em; height: 1.25em; }
 
-  .lp-header { display: flex; align-items: center; justify-content: center; gap: 0.9em; }
-  .lp-photo { width: 5.4em; height: 5.4em; object-fit: cover; display: block; box-sizing: border-box; border: 0.28em double ${COLORS.ink}; padding: 0.14em; background: ${COLORS.surface}; filter: sepia(0.35) contrast(1.05); }
-  .lp-name { font-family: ${font.poster}; font-weight: 400; font-size: 2.85em; line-height: 0.98; letter-spacing: 0.01em; text-transform: uppercase; text-align: left; }
+  .lp-header { display: flex; align-items: center; justify-content: center; gap: 1em; }
+  .lp-photo {
+    width: 5.6em; height: 5.6em; object-fit: cover; display: block; box-sizing: border-box; flex-shrink: 0;
+    border: 0.3em solid #120C0A; outline: 0.1em solid #120C0A; outline-offset: 0.17em; filter: sepia(0.3) contrast(1.08);
+  }
+  .lp-name { font-family: ${font.poster}; font-weight: 400; font-size: 2.9em; line-height: 0.98; letter-spacing: 0.01em; text-transform: uppercase; text-align: left; }
   .lp-name span { display: block; }
-  .lp-ribbon { position: relative; width: min(100%, 22em); height: 3.6em; }
-  .lp-ribbon svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .lp-ribbon p {
-    position: absolute; inset: 0 0 0.45em; display: flex; align-items: center; justify-content: center;
-    font-family: ${font.display}; font-weight: 800; font-size: 1.32em; letter-spacing: 0.24em; text-transform: uppercase; color: ${COLORS.surface};
+  .lp-thickrule { width: 100%; height: 0.55em; border-top: 0.24em solid ${INK}; border-bottom: 0.08em solid ${INK}; box-sizing: border-box; }
+  .lp-band {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.7em; padding: 0.3em 1.4em; background: ${INK}; color: ${COLORS.onAccent};
+    box-shadow: inset 0 0 0 0.14em ${INK}, inset 0 0 0 0.22em ${withAlpha(COLORS.onAccent, 0.8)};
   }
-  .lp-wa-row { display: flex; align-items: center; justify-content: center; gap: 0.6em; width: min(100%, 22em); }
-  .lp-rule { flex: 1; height: 0.5em; border-top: 1px solid ${COLORS.ink}; border-bottom: 1px solid ${COLORS.ink}; position: relative; }
-  .lp-rule::after { content: ""; position: absolute; top: 50%; width: 0.42em; height: 0.42em; background: ${COLORS.ink}; transform: translate(-50%, -50%) rotate(45deg); }
-  .lp-rule.l::after { left: 0; } .lp-rule.r::after { left: 100%; }
+  .lp-band .txt { font-family: ${font.display}; font-weight: 800; font-size: 1.32em; letter-spacing: 0.2em; text-transform: uppercase; }
+  .lp-band .star { font-size: 0.95em; line-height: 1; }
+
+  .lp-wa-row { display: flex; align-items: center; justify-content: center; gap: 0.8em; width: min(100%, 24em); margin: 0.15em 0; }
+  .lp-dots { flex: 1; text-align: center; letter-spacing: 0.5em; font-weight: 700; }
   .lp-wa {
-    width: 2.6em; height: 2.6em; border-radius: 50%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-    color: ${COLORS.surface}; background: ${COLORS.ink}; box-shadow: 0 0 0 0.16em ${COLORS.surface}, 0 0 0 0.26em ${COLORS.ink}; transition: background 0.15s ease;
+    position: relative; width: 3.9em; height: 3.9em; border-radius: 50%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    color: #FFFFFF; background: #25D366; box-shadow: 0 0 0 0.2em #FFF7DC, 0 0 0 0.34em #128C7E, 0 0.3em 0.8em rgba(18, 140, 126, 0.45);
+    transition: transform 0.15s ease;
   }
-  .lp-wa:hover { background: ${COLORS.accentHover}; }
-  .lp-wa svg { width: 1.45em; height: 1.45em; }
-  .lp-headline { font-family: ${font.poster}; font-weight: 400; text-transform: uppercase; line-height: 1.02; margin-top: 0.1em !important; }
+  .lp-wa:hover { transform: scale(1.06); }
+  .lp-wa svg { width: 2.15em; height: 2.15em; position: relative; z-index: 1; }
+  .lp-wa::before { content: ""; position: absolute; inset: -0.75em; border-radius: 50%; background: radial-gradient(circle, rgba(37, 211, 102, 0.6) 30%, rgba(37, 211, 102, 0) 70%); animation: lpHalo 2.2s ease-out infinite; z-index: 0; }
+  .lp-wa-spark { position: absolute; color: #FFF6C8; text-shadow: 0 0 0.25em #FFC43A, 0 0 0.6em #FFB300, 0 0 1px #8A5A00; font-size: 1.5em; line-height: 1; pointer-events: none; animation: lpTwinkle 2.4s ease-in-out infinite; z-index: 2; }
+  .lp-wa-spark.s1 { top: -0.75em; left: 58%; } .lp-wa-spark.s2 { top: 34%; right: -0.95em; animation-delay: -0.6s; }
+  .lp-wa-spark.s3 { bottom: -0.7em; left: 12%; animation-delay: -1.2s; } .lp-wa-spark.s4 { top: 6%; left: -0.85em; animation-delay: -1.8s; }
+
+  .lp-headrow { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.6em; width: 100%; }
+  .lp-badge { width: 3.4em; height: 3.4em; color: ${INK}; }
+  .lp-headline { font-family: ${font.poster}; font-weight: 400; text-transform: uppercase; line-height: 1.02; }
   .lp-headline span { display: block; }
   .lp-headline .big { font-size: 2.15em; }
   .lp-headline .small { font-size: 1.12em; letter-spacing: 0.06em; margin-top: 0.25em; }
-  .lp-text { max-width: 35em; font-size: 1em; line-height: 1.45; }
-  .lp-free { width: min(100%, 33em); box-sizing: border-box; padding: 0.5em 0.4em; border-top: 0.25em double ${COLORS.ink}; border-bottom: 0.25em double ${COLORS.ink}; display: flex; flex-direction: column; gap: 0.15em; }
-  .lp-free strong { font-family: ${font.display}; font-weight: 800; font-size: 1.5em; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.1; }
+  .lp-text { max-width: 35em; font-size: 1em; line-height: 1.45; color: ${INK}; }
+  .lp-free { width: min(100%, 33em); box-sizing: border-box; padding: 0.45em 0.4em; border-top: 0.2em solid ${INK}; border-bottom: 0.2em solid ${INK}; display: flex; flex-direction: column; gap: 0.15em; }
+  .lp-free strong { font-family: ${font.display}; font-weight: 800; font-size: 1.55em; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.1; }
   .lp-free span { font-style: italic; font-size: 1em; line-height: 1.4; }
-  .lp-welcome { font-family: ${font.display}; font-weight: 700; font-size: 1.22em; letter-spacing: 0.1em; text-transform: uppercase; }
+  .lp-welcome { padding: 0.3em 1.2em; background: ${INK}; color: ${COLORS.onAccent}; font-family: ${font.display}; font-weight: 700; font-size: 1.12em; letter-spacing: 0.12em; text-transform: uppercase; }
   .lp-welcome b { font-family: ${font.body}; font-weight: 400; }
-  .lp-actions { display: flex; flex-direction: column; align-items: center; gap: 0.55em; width: min(100%, 26em); margin-top: 0.15em; }
-  .lp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55em; width: 100%; }
+
+  .lp-actions { display: flex; flex-direction: column; align-items: center; gap: 0.7em; width: min(100%, 26em); margin-top: 0.2em; }
+  .lp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7em; width: 100%; }
   .lp-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.6em; box-sizing: border-box; text-decoration: none; cursor: pointer;
     font-family: ${font.display}; font-weight: 700; font-size: 1em; letter-spacing: 0.13em; text-transform: uppercase; line-height: 1.1;
-    padding: 0.75em 0.6em; color: ${COLORS.ink}; background: ${COLORS.surface};
-    border: 2px solid ${COLORS.ink}; box-shadow: inset 0 0 0 3px ${COLORS.surface}, inset 0 0 0 4px ${COLORS.ink};
+    padding: 0.75em 0.6em; color: ${INK}; background: #F0DCA8;
+    border: 2px solid ${INK}; box-shadow: inset 0 0 0 3px #F0DCA8, inset 0 0 0 4px ${INK};
     transition: background 0.15s ease, color 0.15s ease;
   }
-  .lp-btn:hover { background: ${COLORS.ink}; color: ${COLORS.surface}; box-shadow: inset 0 0 0 3px ${COLORS.ink}, inset 0 0 0 4px ${COLORS.surface}; }
-  .lp-btn-solid { background: ${COLORS.ink}; color: ${COLORS.surface}; box-shadow: inset 0 0 0 3px ${COLORS.ink}, inset 0 0 0 4px ${COLORS.surface}; }
+  .lp-btn:hover { background: ${INK}; color: ${COLORS.onAccent}; box-shadow: inset 0 0 0 3px ${INK}, inset 0 0 0 4px ${COLORS.onAccent}; }
+  .lp-btn-solid { background: ${INK}; color: ${COLORS.onAccent}; box-shadow: inset 0 0 0 3px ${INK}, inset 0 0 0 4px ${COLORS.onAccent}; }
   .lp-btn-solid:hover { background: ${COLORS.accentHover}; }
   .lp-talk { width: 100%; font-size: 1.2em; padding: 0.7em; }
   .lp-star { font-size: 0.8em; }
-  .lp-footer { width: 100%; margin-top: 0.3em !important; padding-top: 0.5em; border-top: 1px solid ${withAlpha(COLORS.ink, 0.5)}; font-family: ${font.mono}; font-size: 0.74em; line-height: 1.6; color: ${COLORS.muted}; }
-  .lp-footer a { color: ${COLORS.ink}; text-decoration: none; }
-  .lp-footer a:hover { text-decoration: underline; }
-  .lp-footer .dot { color: ${COLORS.faint}; margin: 0 0.35em; }
-  .lp-tab:focus-visible, .lp-btn:focus-visible, .lp-wa:focus-visible, .lp-footer a:focus-visible { outline: 2px solid ${COLORS.ink}; outline-offset: 3px; }
-  @media (prefers-reduced-motion: reduce) { .lp-tab, .lp-btn, .lp-wa { transition: none; } }
+  .lp-footer { width: 100%; font-family: ${font.mono}; font-size: 0.74em; line-height: 1.6; color: ${INK}; }
+  .lp-footer a { color: ${INK}; text-decoration: underline; text-underline-offset: 2px; }
+  .lp-footer .dot { margin: 0 0.35em; }
+  .lp-tab:focus-visible, .lp-btn:focus-visible, .lp-wa:focus-visible, .lp-footer a:focus-visible { outline: 2px solid ${INK}; outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lp-wa::before, .lp-wa-spark { animation: none; }
+    .lp-wa-spark { opacity: 1; transform: none; }
+    .lp-wa::before { opacity: 0.6; }
+  }
 `;
 
-// A small woodcut-style flourish for the poster's corners.
-function LpCorner({ pos }) {
+// The curly rule across the top and bottom of the poster, raised in the middle.
+function LpFrameLine({ bottom = false }) {
   return (
-    <svg className={`lp-corner ${pos}`} viewBox="0 0 34 34" aria-hidden="true" focusable="false">
-      <path fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" d="M2 32 V8 Q2 2 8 2 H32 M7 32 V12 Q7 7 12 7 H32" />
-      <path fill="currentColor" d="M14 14 L17 11 L20 14 L17 17 Z" />
+    <svg className={`lp-frameline${bottom ? " bottom" : ""}`} viewBox="0 0 600 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" vectorEffect="non-scaling-stroke"
+        d="M20 20 C8 20 6 10 14 8 C20 7 22 14 16 15 M20 20 H222 C236 20 236 6 250 6 H350 C364 6 364 20 378 20 H580 M580 20 C592 20 594 10 586 8 C580 7 578 14 584 15" />
     </svg>
   );
 }
 
-// A curved ribbon banner with folded tails; the words sit on top as text.
-function LpRibbon({ children }) {
+// A six-pointed star badge, like a sheriff's, without any words.
+function LpBadge() {
+  const tips = [0, 60, 120, 180, 240, 300].map((a) => [50 + 44 * Math.sin((a * Math.PI) / 180), 50 - 44 * Math.cos((a * Math.PI) / 180)]);
   return (
-    <div className="lp-ribbon">
-      <svg viewBox="0 0 420 78" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <path fill={COLORS.accentHover} stroke={COLORS.ink} strokeWidth="1.5" d="M2 30 H62 V70 H2 L20 50 Z M418 30 H358 V70 H418 L400 50 Z" />
-        <path fill={COLORS.accentPressed} d="M62 70 L44 60 V62 Z M358 70 L376 60 V62 Z" />
-        <path fill={COLORS.ink} stroke={COLORS.ink} strokeWidth="1.5" d="M44 18 Q210 2 376 18 V60 Q210 44 44 60 Z" />
-        <path fill="none" stroke={COLORS.surface} strokeWidth="1" d="M52 24 Q210 9 368 24 M52 54 Q210 39 368 54" opacity="0.7" />
-      </svg>
-      <p>{children}</p>
-    </div>
+    <svg className="lp-badge" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <path fill="currentColor" d="M50 8 L61 31 L86 29 L72 50 L86 71 L61 69 L50 92 L39 69 L14 71 L28 50 L14 29 L39 31 Z" />
+      {tips.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="5.5" fill="currentColor" />)}
+      <circle cx="50" cy="50" r="17" fill="none" stroke="#EAD39E" strokeWidth="2.2" />
+      <circle cx="50" cy="50" r="9" fill="#EAD39E" />
+      <circle cx="50" cy="50" r="5" fill="currentColor" />
+    </svg>
   );
 }
 
@@ -1283,12 +1347,12 @@ function HomeScreen() {
       <style>{HOME_CSS}</style>
       <section ref={posterRef} className="lp-poster" aria-labelledby="hm-title" data-testid="poster">
         <span className="lp-pin l" aria-hidden="true" /><span className="lp-pin r" aria-hidden="true" />
-        {["tl", "tr", "bl", "br"].map((p) => <LpCorner key={p} pos={p} />)}
+        <LpFrameLine />
 
-        <nav className="lp-tabs top-tabs-poster" aria-label="Main">
-          {TOP_TABS.map((t) => (
-            <Link key={t.key} to={t.to || VIEW_PATH[t.key] || "/"} className="lp-tab" aria-current={t.key === "home" ? "page" : undefined}
-              aria-label={t.icon ? t.label : undefined} title={t.icon ? t.label : undefined}>
+        <nav className="lp-tabs" aria-label="Main">
+          {TOP_TABS.map((t, i) => (
+            <Link key={t.key} to={t.to || VIEW_PATH[t.key] || "/"} className="lp-tab lp-sparkle" style={{ "--d": `${(-i * 0.43).toFixed(2)}s` }}
+              aria-current={t.key === "home" ? "page" : undefined} aria-label={t.icon ? t.label : undefined} title={t.icon ? t.label : undefined}>
               <TabLabel t={t} />
             </Link>
           ))}
@@ -1298,26 +1362,32 @@ function HomeScreen() {
           <img src="/benjamin-mithra.jpg" alt="Benjamin Mithra" width="360" height="360" className="lp-photo" data-testid="home-photo" />
           <h1 id="hm-title" className="lp-name lp-ink"><span>Benjamin</span> <span>Mithra</span></h1>
         </div>
-        <LpRibbon>Life Coach</LpRibbon>
+        <div className="lp-thickrule" aria-hidden="true" />
+        <p className="lp-band"><span className="star" aria-hidden="true">★</span><span className="txt">Life Coach</span><span className="star" aria-hidden="true">★</span></p>
         <div className="lp-wa-row">
-          <span className="lp-rule l" aria-hidden="true" />
+          <span className="lp-dots" aria-hidden="true">• • •</span>
           <a className="lp-wa" href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(HOME_WHATSAPP_MESSAGE)}`} target="_blank" rel="noopener noreferrer" aria-label="Chat with Benjamin on WhatsApp" data-testid="home-whatsapp">
             <WhatsAppIcon />
+            {["s1", "s2", "s3", "s4"].map((k) => <span key={k} className={`lp-wa-spark ${k}`} aria-hidden="true">✦</span>)}
           </a>
-          <span className="lp-rule r" aria-hidden="true" />
+          <span className="lp-dots" aria-hidden="true">• • •</span>
         </div>
 
-        <h2 className="lp-headline lp-ink"><span className="big">Feeling lonely</span> <span className="small">this Holiday Season?</span></h2>
+        <div className="lp-headrow">
+          <LpBadge />
+          <h2 className="lp-headline lp-ink"><span className="big">Feeling lonely</span> <span className="small">this Holiday Season?</span></h2>
+          <LpBadge />
+        </div>
         <p className="lp-text">{HOME_HOLIDAY_OPENING}</p>
         <p className="lp-free"><strong className="lp-ink">It's absolutely free.</strong> <span>No charges, no catch, no obligations. Just a genuine conversation.</span></p>
         {HOME_HOLIDAY_CLOSING.map((t) => <p key={t} className="lp-text">{t}</p>)}
-        <p className="lp-welcome lp-ink">You're welcome here. <b aria-label="heart">♥</b></p>
+        <p className="lp-welcome">You're welcome here. <b aria-label="heart">♥</b></p>
 
         <div className="lp-actions">
-          <Link to={VIEW_PATH.call} className="lp-btn lp-btn-solid lp-talk" data-testid="home-talk-now"><span className="lp-star" aria-hidden="true">★</span>Talk now<span className="lp-star" aria-hidden="true">★</span></Link>
+          <Link to={VIEW_PATH.call} className="lp-btn lp-btn-solid lp-talk lp-sparkle" style={{ "--d": "-0.2s" }} data-testid="home-talk-now"><span className="lp-star" aria-hidden="true">★</span>Talk now<span className="lp-star" aria-hidden="true">★</span></Link>
           <div className="lp-row">
-            <Link to={VIEW_PATH.exercises} className="lp-btn" data-testid="home-mind-exercises">Mind Exercises</Link>
-            <Link to={VIEW_PATH.games} className="lp-btn" data-testid="home-brain-games">Brain Games</Link>
+            <Link to={VIEW_PATH.exercises} className="lp-btn lp-sparkle" style={{ "--d": "-1.1s" }} data-testid="home-mind-exercises">Mind Exercises</Link>
+            <Link to={VIEW_PATH.games} className="lp-btn lp-sparkle" style={{ "--d": "-1.9s" }} data-testid="home-brain-games">Brain Games</Link>
           </div>
         </div>
 
@@ -1328,6 +1398,7 @@ function HomeScreen() {
           <Link to={VIEW_PATH.disclaimer}>Disclaimer</Link><span className="dot" aria-hidden="true">·</span>
           <Link to={VIEW_PATH.terms}>Terms and Conditions</Link>
         </footer>
+        <LpFrameLine bottom />
       </section>
     </div>
   );
@@ -4774,6 +4845,7 @@ export default function App() {
             .emotion-marquee-track { animation-duration: 400s !important; }
           }
           .fade-in { animation: fadeIn 0.35s ease both; }
+          ${SPARKLE_CSS}
           /* Victorian letterpress: every page is a parchment poster pinned to a
              wooden board, with worn, slightly irregular ink on its headings. */
           html, body { margin: 0; }
@@ -4781,9 +4853,8 @@ export default function App() {
           .lp-sheet {
             position: relative; z-index: 2; box-sizing: border-box; width: calc(100% - 28px); max-width: 860px; margin: 40px auto 28px;
             display: flex; flex-direction: column; align-items: center;
-            background-color: ${c.surface}; background-image: ${PAPER_GRAIN}; background-size: 320px 320px;
-            border: 5px double ${c.ink}; outline: 1px solid ${withAlpha(c.ink, 0.8)}; outline-offset: -11px;
-            box-shadow: 0 18px 34px rgba(30, 16, 6, 0.45);
+            ${PAPER_BG}
+            box-shadow: 0 18px 34px rgba(20, 12, 6, 0.55);
           }
           .lp-pin { position: absolute; top: -12px; width: 18px; height: 18px; border-radius: 50%; background: #A8823E; border: 1.5px solid #3A2410; box-shadow: inset -3px -3px 0 rgba(58, 36, 16, 0.35), 0 3px 4px rgba(20, 10, 4, 0.5); z-index: 3; }
           .lp-pin::after { content: ""; position: absolute; top: 3px; left: 4px; width: 5px; height: 4px; border-radius: 50%; background: rgba(255, 240, 200, 0.75); }
@@ -4827,7 +4898,7 @@ export default function App() {
               {TOP_TABS.map((t, i) => (
                 <Fragment key={t.key}>
                   {i > 0 && " "}
-                  <Link to={t.to || VIEW_PATH[t.key] || "/"} className="nav-btn" aria-label={t.icon ? t.label : undefined} title={t.icon ? t.label : undefined} style={{ ...styles(c).cornerBtn, ...(tabActive(t) ? styles(c).cornerBtnActive : {}) }}>
+                  <Link to={t.to || VIEW_PATH[t.key] || "/"} className="nav-btn lp-sparkle" aria-label={t.icon ? t.label : undefined} title={t.icon ? t.label : undefined} style={{ "--d": `${(-i * 0.43).toFixed(2)}s`, ...styles(c).cornerBtn, ...(tabActive(t) ? styles(c).cornerBtnActive : {}) }}>
                     <TabLabel t={t} />
                   </Link>
                 </Fragment>
@@ -5025,11 +5096,11 @@ function styles(c) {
     },
 
     // ---- Background ----
-    eliteWrap: { position: "fixed", inset: 0, overflow: "hidden", zIndex: 0, pointerEvents: "none", background: "#6B4426" },
+    eliteWrap: { position: "fixed", inset: 0, overflow: "hidden", zIndex: 0, pointerEvents: "none", background: "#7A6150" },
     eliteVignette: {
       position: "absolute", inset: 0,
-      backgroundImage: [WOOD_GRAIN, WOOD_PLANKS, "radial-gradient(ellipse at center, transparent 50%, rgba(25, 12, 4, 0.45) 100%)"].join(", "),
-      backgroundSize: "900px 220px, auto, auto",
+      backgroundImage: [WOOD_GRAIN, "radial-gradient(ellipse at center, transparent 55%, rgba(20, 12, 6, 0.4) 100%)"].join(", "),
+      backgroundSize: "1000px 1000px, auto",
     },
 
     mainHome: { padding: 0, maxWidth: "none", width: "100%" },
