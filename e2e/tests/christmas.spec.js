@@ -55,6 +55,7 @@ test("the top lights blink like serial lights: neighbours take turns; only trans
   expect(props).toEqual({
     xmasTwinkle: ["opacity"], xmasBlink: ["opacity"], xmasWave: ["transform"],
     xmasSantaPath: ["transform"], xmasSantaFlip: ["transform"], xmasSantaBob: ["transform"],
+    xmasLegFront: ["transform"], xmasLegBack: ["transform"], xmasSpark: ["opacity", "transform"],
     xmasFall: ["transform"], xmasSway: ["transform"],
   });
 });
@@ -66,6 +67,14 @@ test("Santa and his reindeer fly a slow loop around the screen, small, turning r
     await expect(page.getByTestId("xmas-sky")).toHaveAttribute("aria-hidden", "true");
     expect(await page.getByTestId("xmas-sky").evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none");
     expect(Math.round((await santa.boundingBox())?.width ?? 0)).toBeLessThanOrEqual(maxWidth + 8); // + the tilt of his bob
+    // Benjamin's picture of Santa, the sleigh and three reindeer; their legs gallop and a few tiny silver sparks trail behind.
+    expect(await santa.locator("image").first().getAttribute("href")).toBe("/santa-sleigh.webp");
+    await expect(santa.getByTestId("santa-leg")).toHaveCount(6);
+    await expect(santa.getByTestId("santa-spark")).toHaveCount(6);
+    const running = await page.evaluate(() => document.getAnimations().map((a) => a.animationName));
+    expect(running.filter((n) => n === "xmasLegFront").length).toBe(3);
+    expect(running.filter((n) => n === "xmasLegBack").length).toBe(3);
+    expect(running.filter((n) => n === "xmasSpark").length).toBe(6);
     const at = async (ms) => {
       await page.evaluate((t) => document.getAnimations().filter((a) => String(a.animationName).startsWith("xmasSanta")).forEach((a) => { a.pause(); a.currentTime = t; }), ms);
       const b = await santa.boundingBox();
@@ -133,6 +142,9 @@ test("Diego wears a Santa cap, his roof has snow and lights, and a tree stands b
   const page = await open("/faq", { viewport: { width: 1280, height: 900 } });
   await page.locator(".gd-scene").waitFor();
   await expect(page.getByTestId("santa-cap")).toHaveCount(1);
+  // A light fawn coat, and a red collar with a gold star tag.
+  await expect(page.getByTestId("diego-star")).toHaveAttribute("fill", "#F2B83B");
+  expect(await page.locator(".gd-scene g[clip-path] > path").first().evaluate((el) => el.closest("g").getAttribute("fill"))).toBe("#D9A66B");
   await expect(page.getByTestId("diego-christmas")).toHaveCount(1);
   await expect(page.getByTestId("christmas-tree")).toHaveCount(1);
   // The cap moves with his head.
