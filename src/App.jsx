@@ -794,7 +794,15 @@ const CHRISTMAS_CSS = `
   .xmas-sky { position: fixed; inset: 0; z-index: 28; overflow: hidden; pointer-events: none; }
   .xmas-santa-path { position: absolute; top: 0; left: 0; animation: xmasSantaPath 46s linear infinite; will-change: transform; }
   .xmas-santa-flip { animation: xmasSantaFlip 46s step-end infinite; }
-  .xmas-santa { display: block; width: 132px; height: 48px; overflow: visible; animation: xmasSantaBob 2.4s ease-in-out infinite alternate; }
+  .xmas-santa { display: block; width: 132px; height: 44px; overflow: visible; animation: xmasSantaBob 2.4s ease-in-out infinite alternate; }
+  /* The reindeer gallop: front and back legs swing in turn. */
+  .xmas-leg { transform-box: view-box; animation: xmasLegFront 0.44s ease-in-out infinite alternate; }
+  .xmas-leg-back { animation-name: xmasLegBack; }
+  @keyframes xmasLegFront { from { transform: rotate(-14deg); } to { transform: rotate(12deg); } }
+  @keyframes xmasLegBack { from { transform: rotate(12deg); } to { transform: rotate(-14deg); } }
+  /* A few tiny silver sparks drift back from under the sleigh and the hooves. */
+  .xmas-spark { fill: #EEF2F6; stroke: #A9B4BF; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: xmasSpark 1.6s ease-out infinite; opacity: 0; }
+  @keyframes xmasSpark { 0% { opacity: 0; transform: translate(0, 0) scale(0.4); } 20% { opacity: 1; transform: translate(-30px, 8px) scale(1); } 100% { opacity: 0; transform: translate(-140px, 46px) scale(0.3); } }
   @keyframes xmasSantaPath {
     0% { transform: translate(-160px, 14vh); }
     22% { transform: translate(45vw, 8vh); }
@@ -806,7 +814,7 @@ const CHRISTMAS_CSS = `
   }
   @keyframes xmasSantaFlip { 0% { transform: scaleX(1); } 48% { transform: scaleX(-1); } 98% { transform: scaleX(1); } }
   @keyframes xmasSantaBob { from { transform: translateY(-6px) rotate(-2deg); } to { transform: translateY(6px) rotate(2deg); } }
-  @media (max-width: 600px) { .xmas-santa { width: 96px; height: 35px; } }
+  @media (max-width: 600px) { .xmas-santa { width: 96px; height: 32px; } }
   .xmas-snow { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
   .xmas-flake { position: absolute; top: 0; animation: xmasFall linear infinite; will-change: transform; }
   .xmas-flake > span {
@@ -820,6 +828,7 @@ const CHRISTMAS_CSS = `
   @media (prefers-reduced-motion: reduce) {
     .xmas-glow, .xmas-blink, .xmas-snowman-arm { animation: none; }
     .xmas-snow, .xmas-sky { display: none; }
+    .xmas-leg, .xmas-spark { animation: none; }
   }
 `;
 
@@ -864,38 +873,45 @@ function SnowGround() {
   );
 }
 
-// Santa in his sleigh with two reindeer (Rudolph in front), facing right;
-// the flight path above turns him around for the trip back.
+// Santa in his sleigh with three reindeer, from Benjamin's picture. It's
+// one drawing in a 2000 x 667 frame: each reindeer's front and back legs
+// are cut out (clip paths) and swing in turn like a gallop, and a few tiny
+// silver sparks trail from under the sleigh and the hooves. The picture
+// faces left, so it's mirrored to face right; the flight path above turns
+// it round for the trip back.
+const SANTA_LEGS = [
+  // [x, y, width, height, pivot x, pivot y, swing]: front legs pivot at the
+  // shoulder (top right), back legs at the hip (top left).
+  [0, 282, 125, 106, 120, 290, "front"], [300, 300, 160, 145, 305, 305, "back"],
+  [425, 360, 140, 118, 555, 365, "front"], [738, 388, 135, 145, 745, 393, "back"],
+  [842, 438, 125, 125, 960, 443, "front"], [1155, 478, 150, 168, 1162, 483, "back"],
+];
+const SANTA_SPARKS = [[1500, 655], [1700, 660], [1880, 640], [70, 395], [470, 480], [880, 570]];
+
 function SantaSleigh() {
-  const line = { stroke: GD_INK, strokeWidth: 1.6, strokeLinejoin: "round", strokeLinecap: "round", vectorEffect: "non-scaling-stroke" };
-  const reindeer = (x, nose) => (
-    <g>
-      <path fill="none" stroke="#6B4226" strokeWidth="1.4" strokeLinecap="round" d={`M${x - 7} 30 L${x - 11} 37 M${x - 3} 31 L${x - 1} 38 M${x + 5} 31 L${x + 9} 37 M${x + 8} 30 L${x + 13} 35`} />
-      <ellipse cx={x} cy="26" rx="10" ry="5.6" fill="#9A6332" {...line} />
-      <path fill="#9A6332" {...line} d={`M${x + 7} 23 L${x + 11} 15 L${x + 15} 16 L${x + 12} 25 Z`} />
-      <ellipse cx={x + 15} cy="15" rx="4.2" ry="3.2" fill="#9A6332" {...line} />
-      <path fill="none" stroke="#6B4226" strokeWidth="1.3" strokeLinecap="round" d={`M${x + 13} 12 L${x + 11} 6 M${x + 12} 9 L${x + 9} 8 M${x + 15} 12 L${x + 17} 6 M${x + 16} 9 L${x + 19} 8`} />
-      <circle cx={x + 19} cy="15.4" r="1.6" fill={nose} stroke={GD_INK} strokeWidth="0.5" />
-      <circle cx={x + 15.6} cy="13.8" r="0.7" fill={GD_INK} />
-      <path fill="none" stroke="#F5F0E6" strokeWidth="1.2" d={`M${x - 9} 24 Q${x - 13} 21 ${x - 12} 26`} />
-    </g>
-  );
+  const img = <image href="/santa-sleigh.webp" x="0" y="0" width="2000" height="667" />;
   return (
-    <svg className="xmas-santa" viewBox="0 0 132 48" aria-hidden="true" focusable="false" data-testid="santa">
-      {/* Reins from the sleigh to the reindeer. */}
-      <path fill="none" stroke="#6B4226" strokeWidth="0.9" d="M44 25 Q60 20 75 24 M44 25 Q78 18 110 20" />
-      {reindeer(74, "#3B2A1E")}
-      {reindeer(108, "#E0413A")}
-      {/* The sack, Santa and the sleigh. */}
-      <path fill="#7A5A3A" {...line} d="M8 20 C6 12 14 8 18 12 C22 9 24 16 22 22 Z" />
-      <circle cx="28" cy="19" r="6.4" fill={XMAS_CAP} {...line} />
-      <circle cx="30.5" cy="11" r="3.8" fill="#F2C9A0" {...line} />
-      <path fill="#FFFFFF" {...line} d="M27.4 12 C27.4 17 30 18.6 33.6 12.4 C32 13.6 29 13.6 27.4 12 Z" />
-      <path fill={XMAS_CAP} {...line} d="M26.8 9.6 C28 5 33 4.6 34.6 9.2 Z" />
-      <circle cx="25.6" cy="7.6" r="1.6" fill="#FFFFFF" {...line} />
-      <path fill={XMAS_CAP} {...line} d="M6 22 H44 C46 22 47 24 46 27 L43 34 H12 C8 34 6 30 6 22 Z" />
-      <path fill="none" stroke="#F2B83B" strokeWidth="1.4" d="M10 26 H42" />
-      <path fill="none" stroke="#C9A227" strokeWidth="1.8" strokeLinecap="round" d="M4 39 H44 C48 39 50 36 50 33 M12 34 V39 M38 34 V39" />
+    <svg className="xmas-santa" viewBox="0 0 2000 667" aria-hidden="true" focusable="false" data-testid="santa">
+      <defs>
+        <mask id="santa-body">
+          <rect width="2000" height="667" fill="#fff" />
+          {SANTA_LEGS.map(([x, y, w, h], i) => <rect key={i} x={x} y={y} width={w} height={h} fill="#000" />)}
+        </mask>
+        {/* The legs overlap the cut-out a little, so no seam shows where they join. */}
+        {SANTA_LEGS.map(([x, y, w, h], i) => <clipPath key={i} id={`santa-leg-${i}`}><rect x={x - 4} y={y - 4} width={w + 8} height={h + 8} /></clipPath>)}
+      </defs>
+      <g transform="translate(2000 0) scale(-1 1)">
+        <g mask="url(#santa-body)">{img}</g>
+        {SANTA_LEGS.map(([, , , , px, py, kind], i) => (
+          <g key={i} className={`xmas-leg xmas-leg-${kind}`} style={{ transformOrigin: `${px}px ${py}px`, animationDelay: `${-(Math.floor(i / 2) * 0.11).toFixed(2)}s` }} data-testid="santa-leg">
+            <g clipPath={`url(#santa-leg-${i})`}>{img}</g>
+          </g>
+        ))}
+        {SANTA_SPARKS.map(([x, y], i) => (
+          <path key={i} className="xmas-spark" style={{ animationDelay: `${-(i * 0.37).toFixed(2)}s` }} data-testid="santa-spark"
+            d={`M${x} ${y - 16} L${x + 4} ${y - 4} L${x + 16} ${y} L${x + 4} ${y + 4} L${x} ${y + 16} L${x - 4} ${y + 4} L${x - 16} ${y} L${x - 4} ${y - 4} Z`} />
+        ))}
+      </g>
     </svg>
   );
 }
@@ -4005,11 +4021,19 @@ function GdLeg({ x }) {
   );
 }
 
+const DIEGO_COAT = "#D9A66B";
+const DIEGO_EARS = "#B07A45";
+// Diego's house: a mild teal green.
+const HOUSE_WALL = "#9FCEC2";
+const HOUSE_ROOF = "#86BDB0";
+const HOUSE_BOARDS = "#5E9A8D";
+const HOUSE_EDGE = "#2F5F57";
+
 function GuideDogScene({ nodes, scale }) {
   const r = (key) => (el) => { nodes[key] = el; };
-  const accent = COLORS.accent;
-  const detail = GD_INK; // face lines, drawn on the accent body
-  const earFill = COLORS.accentPressed;
+  const accent = DIEGO_COAT; // a light fawn coat
+  const detail = GD_INK; // face lines, drawn on the coat
+  const earFill = DIEGO_EARS;
   return (
     <svg
       ref={r("svg")}
@@ -4027,8 +4051,11 @@ function GuideDogScene({ nodes, scale }) {
       <g clipPath="url(#gd-door-clip)" fill={accent}>
         <path ref={r("chest")} {...GD_OUTLINE} d="M34 100 C34 86 40 77 50 77 C60 77 66 86 66 100 Z" />
         <path {...GD_OUTLINE} d="M41 82 C41 72 42 64 44 58 L56 58 C58 64 59 72 59 82 Z" />
-        <path fill="none" {...GD_OUTLINE} strokeWidth="3.8" d="M42.5 70 Q50 72.5 57.5 70" />
-        <path fill="none" stroke={COLORS.bg} strokeWidth="1.8" strokeLinecap="round" d="M42.5 70 Q50 72.5 57.5 70" />
+        {/* A red collar with a gold star tag. */}
+        <path fill="none" {...GD_OUTLINE} strokeWidth="4.6" d="M42.5 70 Q50 72.5 57.5 70" />
+        <path fill="none" stroke="#B3262B" strokeWidth="3" strokeLinecap="round" d="M42.5 70 Q50 72.5 57.5 70" />
+        <path fill="#F2B83B" stroke={GD_INK} strokeWidth="0.7" strokeLinejoin="round" data-testid="diego-star"
+          d="M50 71.6 L51.25 74.2 L54.1 74.5 L52 76.4 L52.6 79.2 L50 77.8 L47.4 79.2 L48 76.4 L45.9 74.5 L48.75 74.2 Z" />
         <g ref={r("paw")}><GdLeg x={35} /></g>
         <GdLeg x={65} />
         <g ref={r("head")}>
@@ -4067,10 +4094,10 @@ function GuideDogScene({ nodes, scale }) {
         </g>
       </g>
       {/* The house's front wall, with the doorway cut out, over the dog. */}
-      <g stroke={accent} strokeWidth="1.6" strokeLinejoin="round">
-        <path d={`M6 44 L50 6 L94 44 V100 H6 Z ${GD_DOOR}`} fillRule="evenodd" fill={COLORS.surface} />
-        <path fill="none" stroke={earFill} strokeWidth="0.9" d="M8 58 H22 M78 58 H92 M8 72 H22 M78 72 H92 M8 86 H22 M78 86 H92" />
-        <path d="M50 0 L104 46 L98 51 L50 9 L2 51 L-4 46 Z" fill={COLORS.surface} />
+      <g stroke={HOUSE_EDGE} strokeWidth="1.6" strokeLinejoin="round" data-testid="diego-house">
+        <path d={`M6 44 L50 6 L94 44 V100 H6 Z ${GD_DOOR}`} fillRule="evenodd" fill={HOUSE_WALL} />
+        <path fill="none" stroke={HOUSE_BOARDS} strokeWidth="0.9" d="M8 58 H22 M78 58 H92 M8 72 H22 M78 72 H92 M8 86 H22 M78 86 H92" />
+        <path d="M50 0 L104 46 L98 51 L50 9 L2 51 L-4 46 Z" fill={HOUSE_ROOF} />
         <path fill="none" strokeLinecap="round" d="M2 100 H98" />
       </g>
       {CHRISTMAS_THEME && <GdChristmas />}
@@ -4103,12 +4130,38 @@ const GD_EAVE_LIGHTS = (() => {
 const GD_TREE_LIGHTS = [[121, 47], [134, 44], [116, 67], [128, 63], [140, 68], [112, 88], [124, 84], [137, 86], [145, 90]];
 const GD_TREE_BALLS = [[129, 34], [122, 56], [137, 57], [119, 78], [133, 75], [128, 92]];
 
+// One bulb on the house or the tree. Like the lights across the top of the
+// page, every other bulb is on while its neighbours are off, then they swap.
 function GdLight({ x, y, i, r = 1.9 }) {
   const color = XMAS_BULBS[i % XMAS_BULBS.length];
   return (
-    <g>
-      <circle className="xmas-glow" cx={x} cy={y} r={r * 1.9} fill={color} opacity="0.9" style={{ animationDelay: `${-((i * 0.9) % 3).toFixed(2)}s` }} />
+    <g className={`xmas-blink xmas-blink-${i % 2 ? "b" : "a"}`} data-testid="diego-light">
+      <circle cx={x} cy={y} r={r * 1.9} fill={color} opacity="0.9" />
       <ellipse cx={x} cy={y} rx={r * 0.8} ry={r} fill={color} stroke={GD_INK} strokeWidth="0.5" />
+    </g>
+  );
+}
+
+// A small stack of wrapped presents to the right of the tree.
+const GD_GIFTS = [
+  // [x, y, width, height, paper, ribbon]
+  [153, 85, 34, 15, "#D8403A", "#F2C14E"],
+  [157, 72, 26, 13, "#2F8F57", "#E0413A"],
+  [161, 62, 18, 10, "#2F7FD8", "#F4F1EA"],
+];
+function GdGifts() {
+  return (
+    <g data-testid="diego-gifts">
+      {GD_GIFTS.map(([x, y, w, h, paper, ribbon], i) => (
+        <g key={i} data-testid="diego-gift">
+          <rect x={x} y={y} width={w} height={h} rx="0.8" fill={paper} {...GD_OUTLINE} />
+          <path fill={ribbon} d={`M${x + w / 2 - 1.6} ${y} H${x + w / 2 + 1.6} V${y + h} H${x + w / 2 - 1.6} Z M${x} ${y + h / 2 - 1.3} H${x + w} V${y + h / 2 + 1.3} H${x} Z`} />
+          <path fill="none" stroke={GD_INK} strokeWidth="0.6" d={`M${x + w / 2 - 1.6} ${y} V${y + h} M${x + w / 2 + 1.6} ${y} V${y + h}`} opacity="0.5" />
+        </g>
+      ))}
+      {/* A bow on the top present. */}
+      <path fill="#F4F1EA" stroke={GD_INK} strokeWidth="0.7" strokeLinejoin="round" d="M170 62 C166 56 162 58 164 61.5 Z M170 62 C174 56 178 58 176 61.5 Z" />
+      <circle cx="170" cy="61.6" r="1.4" fill="#F4F1EA" stroke={GD_INK} strokeWidth="0.6" />
     </g>
   );
 }
@@ -4122,6 +4175,7 @@ function GdChristmas() {
       {/* Lights along the roof. */}
       <path fill="none" stroke="#2B3B3C" strokeWidth="0.7" d="M-1 48.6 L50 4.6 L101 48.6" />
       {GD_EAVE_LIGHTS.map(([x, y], i) => <GdLight key={`e${i}`} x={x} y={y} i={i} />)}
+      <GdGifts />
       {/* The tree. */}
       <g data-testid="christmas-tree">
         <rect x="124" y="92" width="8" height="8" rx="1" fill="#7A4E2D" {...GD_OUTLINE} />
