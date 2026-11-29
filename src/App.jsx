@@ -1087,7 +1087,7 @@ function getContrastText(hex) {
   return luminance > 0.42 ? "#1B140D" : "#F3ECDD";
 }
 
-function WriteToMeForm({ style, id, submitStyle }) {
+function WriteToMeForm({ style, id, submitStyle, poster = false, autoFocusName = false }) {
   const c = useColors();
   const [wtmName, setWtmName] = useState("");
   const [wtmEmail, setWtmEmail] = useState("");
@@ -1118,6 +1118,24 @@ function WriteToMeForm({ style, id, submitStyle }) {
       setWtmStatus("failed");
     }
   };
+
+  if (poster) {
+    // The home poster's version: the same form, laid out compactly in em.
+    return (
+      <form id={id} className="lp-form" noValidate onSubmit={(e) => { e.preventDefault(); handleWtmSubmit(); }} aria-labelledby="lp-form-title">
+        <p id="lp-form-title" className="lp-form-title">Write to Me</p>
+        <div className="lp-form-row">
+          <label><span>Name <span className="req">*</span></span><input type="text" value={wtmName} onChange={(e) => setWtmName(e.target.value)} autoComplete="name" autoFocus={autoFocusName} /></label>
+          <label><span>Email id <span className="req">*</span></span><input type="email" value={wtmEmail} onChange={(e) => setWtmEmail(e.target.value)} autoComplete="email" /></label>
+        </div>
+        <label><span>Message <span className="req">*</span></span><textarea rows={2} value={wtmMessage} onChange={(e) => setWtmMessage(e.target.value)} /></label>
+        {wtmError && <p className="lp-form-note err" role="alert">{wtmError}</p>}
+        {wtmStatus === "sent" && <p className="lp-form-note" role="status">Message sent. Thank you, I'll get back to you soon.</p>}
+        {wtmStatus === "failed" && <p className="lp-form-note err" role="alert">Something went wrong sending that. Please try again in a moment.</p>}
+        <button type="submit" className="lp-btn lp-btn-solid lp-submit" disabled={wtmStatus === "sending"}>{wtmStatus === "sending" ? "Sending…" : "Submit"}</button>
+      </form>
+    );
+  }
 
   return (
     <div id={id} style={{ ...styles(c).writeToMeWrap, ...style }}>
@@ -1153,10 +1171,11 @@ function WriteToMeForm({ style, id, submitStyle }) {
 // Home: one poster in the style of an old Texas "wanted" poster, pinned to
 // the board and sized to fit the screen with no scrolling. Inside it: the
 // tabs, Benjamin's picture in a black frame and his name, a "Life Coach"
-// band, WhatsApp, the holiday message, Talk now, Mind Exercises and Brain
-// Games, and the footer. All sizes are in em, and the poster's font size
-// is fitted to the window (see fitPoster). The tabs and buttons sparkle
-// so it's clear they can be clicked.
+// band, an old telephone with WhatsApp in place of its dial, the holiday
+// message, a Write to me button (it opens the form), Mind Exercises and
+// Brain Games, and the footer (with Talk now). All sizes are in em, and the poster's font size
+// is fitted to the window (see fitPoster). A thin neon light runs round
+// the tabs and WhatsApp so it's clear they can be clicked.
 // =================================================================
 const HOME_HOLIDAY_OPENING = "You don't have to spend the holidays feeling alone. If you'd like someone to talk to, share a story with, or simply spend a little time having a friendly conversation, I'm here for you.";
 const HOME_HOLIDAY_CLOSING = [
@@ -1168,31 +1187,31 @@ const HOME_WHATSAPP_MESSAGE = "Hi Benjamin, I found your website and I'd like to
 const POSTER_TOP = 30;
 const INK = COLORS.ink;
 
-// The sparkle on clickable tabs and buttons (used on every page).
-const SPARKLE_CSS = `
-  /* Sparkle: a soft golden glow that comes and goes, and two little stars
-     that twinkle at opposite corners, each element on its own beat. Only
-     opacity, transform and a drop-shadow change: nothing moves the layout. */
-  .lp-sparkle { position: relative; animation: lpGlow 2.6s ease-in-out infinite; animation-delay: var(--d, 0s); }
-  .lp-sparkle::before, .lp-sparkle::after {
-    content: "✦" / ""; position: absolute; font-size: 1.3em; line-height: 1; color: #FFF6C8; pointer-events: none;
-    text-shadow: 0 0 0.25em #FFC43A, 0 0 0.6em #FFB300, 0 0 1px #8A5A00; animation: lpTwinkle 2.6s ease-in-out infinite;
+// A thin line of light neon that runs round the edge of the tabs and the
+// WhatsApp button (used on every page), so it's clear they can be clicked.
+// It is a conic gradient turned by an animated angle and masked down to a
+// 2px ring, so nothing about the layout moves.
+const NEON = "#66F6FF";
+const NEON_CSS = `
+  @property --lp-beam { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+  .lp-neon { position: relative; }
+  .lp-neon::after {
+    content: ""; position: absolute; inset: -3px; border-radius: inherit; padding: 2px; pointer-events: none;
+    background: conic-gradient(from var(--lp-beam), transparent 0deg 230deg, rgba(102, 246, 255, 0.15) 260deg, ${NEON} 320deg, #EAFFFF 338deg, transparent 352deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    filter: drop-shadow(0 0 3px ${NEON}) drop-shadow(0 0 6px rgba(102, 246, 255, 0.6));
+    animation: lpBeam 2.8s linear infinite; animation-delay: var(--d, 0s);
   }
-  .lp-sparkle::before { top: -0.62em; right: -0.5em; animation-delay: var(--d, 0s); }
-  .lp-sparkle::after { bottom: -0.62em; left: -0.5em; animation-delay: calc(var(--d, 0s) - 1.3s); }
-  @keyframes lpGlow { 0%, 100% { filter: drop-shadow(0 0 0 rgba(255, 196, 64, 0)); } 50% { filter: drop-shadow(0 0 0.45em rgba(255, 190, 50, 0.95)); } }
-  @keyframes lpTwinkle { 0%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); } 40% { opacity: 1; transform: scale(1.15) rotate(45deg); } 60% { opacity: 1; transform: scale(0.9) rotate(70deg); } 85% { opacity: 0; transform: scale(0.2) rotate(90deg); } }
-  @keyframes lpHalo { 0% { opacity: 0.95; transform: scale(0.8); } 100% { opacity: 0; transform: scale(1.35); } }
+  @keyframes lpBeam { to { --lp-beam: 360deg; } }
   @media (prefers-reduced-motion: reduce) {
-    .lp-sparkle, .lp-sparkle::before, .lp-sparkle::after, .lp-wa::before, .lp-wa-spark { animation: none; }
-    .lp-sparkle::before, .lp-sparkle::after, .lp-wa-spark { opacity: 1; transform: none; }
-    .lp-sparkle { filter: drop-shadow(0 0 0.3em rgba(255, 190, 50, 0.8)); }
-    .lp-tab, .lp-btn, .lp-wa { transition: none; }
+    .lp-neon::after { animation: none; background: ${NEON}; opacity: 0.85; }
   }
 `;
 
 const HOME_CSS = `
   .lp-home { height: 100vh; height: 100dvh; width: 100%; box-sizing: border-box; padding-top: ${POSTER_TOP}px; overflow: hidden; display: flex; justify-content: center; align-items: flex-start; }
+  .lp-home.lp-home-scroll { height: auto; min-height: 100vh; overflow: visible; padding-bottom: 120px; }
   .lp-poster {
     position: relative; box-sizing: border-box; width: min(94vw, 680px); font-size: 14px; padding: 1em 1.9em 0.9em; color: ${INK}; font-family: ${font.body}; text-align: center;
     ${PAPER_BG}
@@ -1229,20 +1248,41 @@ const HOME_CSS = `
   .lp-band .txt { font-family: ${font.display}; font-weight: 800; font-size: 1.32em; letter-spacing: 0.2em; text-transform: uppercase; }
   .lp-band .star { font-size: 0.95em; line-height: 1; }
 
-  .lp-wa-row { display: flex; align-items: center; justify-content: center; gap: 0.8em; width: min(100%, 24em); margin: 0.15em 0; }
-  .lp-dots { flex: 1; text-align: center; letter-spacing: 0.5em; font-weight: 700; }
-  .lp-wa {
-    position: relative; width: 3.9em; height: 3.9em; border-radius: 50%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-    color: #FFFFFF; background: #25D366; box-shadow: 0 0 0 0.2em #FFF7DC, 0 0 0 0.34em #128C7E, 0 0.3em 0.8em rgba(18, 140, 126, 0.45);
-    transition: transform 0.15s ease;
+  /* The telephone: every 2.6 seconds it gives a gentle buzz (with the
+     WhatsApp button on it), and the lines splash out around it while it
+     does; the Real Conversations banner below stays still. WhatsApp sits
+     where the dial was (50.1% across, 38.8% down, 24.6% of the width). */
+  .lp-phone { position: relative; margin: 0; width: 100%; aspect-ratio: 760 / 532; }
+  .lp-phone img, .lp-phone-buzz { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .lp-phone-buzz { transform-origin: 50% 77%; animation: lpBuzz 2.6s ease-in-out infinite; }
+  .lp-phone-sparks { transform-origin: 50.1% 40%; animation: lpSplash 2.6s ease-out infinite; }
+  @keyframes lpBuzz {
+    0%, 36%, 100% { transform: rotate(0deg) translateX(0); }
+    4% { transform: rotate(-1.6deg) translateX(-0.06em); } 8% { transform: rotate(1.6deg) translateX(0.06em); }
+    12% { transform: rotate(-1.5deg) translateX(-0.06em); } 16% { transform: rotate(1.5deg) translateX(0.06em); }
+    20% { transform: rotate(-1.3deg) translateX(-0.05em); } 24% { transform: rotate(1.2deg) translateX(0.05em); }
+    28% { transform: rotate(-0.8deg) translateX(-0.03em); } 32% { transform: rotate(0.5deg) translateX(0.02em); }
   }
-  .lp-wa:hover { transform: scale(1.06); }
-  .lp-wa svg { width: 2.15em; height: 2.15em; position: relative; z-index: 1; }
-  .lp-wa::before { content: ""; position: absolute; inset: -0.75em; border-radius: 50%; background: radial-gradient(circle, rgba(37, 211, 102, 0.6) 30%, rgba(37, 211, 102, 0) 70%); animation: lpHalo 2.2s ease-out infinite; z-index: 0; }
-  .lp-wa-spark { position: absolute; color: #FFF6C8; text-shadow: 0 0 0.25em #FFC43A, 0 0 0.6em #FFB300, 0 0 1px #8A5A00; font-size: 1.5em; line-height: 1; pointer-events: none; animation: lpTwinkle 2.4s ease-in-out infinite; z-index: 2; }
-  .lp-wa-spark.s1 { top: -0.75em; left: 58%; } .lp-wa-spark.s2 { top: 34%; right: -0.95em; animation-delay: -0.6s; }
-  .lp-wa-spark.s3 { bottom: -0.7em; left: 12%; animation-delay: -1.2s; } .lp-wa-spark.s4 { top: 6%; left: -0.85em; animation-delay: -1.8s; }
-
+  @keyframes lpSplash {
+    0% { opacity: 0.12; transform: scale(0.9); } 6% { opacity: 1; transform: scale(0.98); }
+    30% { opacity: 0.95; transform: scale(1.07); } 44% { opacity: 0; transform: scale(1.13); } 100% { opacity: 0.12; transform: scale(0.9); }
+  }
+  .lp-wa {
+    position: absolute; left: 50.1%; top: 38.8%; width: 24.6%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center; color: #FFFFFF; background: #25D366;
+    box-shadow: 0 0 0 0.16em ${INK}, 0 0 0 0.3em #128C7E; transition: background 0.15s ease;
+  }
+  .lp-wa:hover { background: #20BD5A; }
+  .lp-wa svg { width: 56%; height: 56%; }
+  /* Like the wanted poster's middle: text | picture | text. On a narrow
+     poster, the telephone sits beside the opening and the rest goes below. */
+  .lp-middle { display: grid; grid-template-columns: minmax(0, 1fr) 18em minmax(0, 1fr); gap: 1.2em; align-items: center; width: 100%; }
+  .lp-col { display: flex; flex-direction: column; gap: 0.55em; }
+  .lp-col .lp-text { text-align: center; }
+  .lp-dots { letter-spacing: 0.5em; font-weight: 700; line-height: 1; }
+  .lp-poster:not(.wide) .lp-middle { grid-template-columns: minmax(0, 1fr); gap: 0.55em; justify-items: center; }
+  .lp-poster:not(.wide) .lp-phone { order: -1; width: 17em; }
+  .lp-poster:not(.wide) .lp-dots { display: none; }
   .lp-headrow { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.6em; width: 100%; }
   .lp-badge { width: 3.4em; height: 3.4em; color: ${INK}; }
   .lp-headline { font-family: ${font.poster}; font-weight: 400; text-transform: uppercase; line-height: 1.02; }
@@ -1257,6 +1297,28 @@ const HOME_CSS = `
   .lp-welcome b { font-family: ${font.body}; font-weight: 400; }
 
   .lp-actions { display: flex; flex-direction: column; align-items: center; gap: 0.7em; width: min(100%, 26em); margin-top: 0.2em; }
+  .lp-form { width: 100%; box-sizing: border-box; padding: 0.6em 0.8em 0.7em; border: 2px solid ${INK}; box-shadow: inset 0 0 0 3px #EAD39E, inset 0 0 0 4px ${INK}; display: flex; flex-direction: column; gap: 0.45em; text-align: left; background: rgba(240, 220, 168, 0.55); }
+  .lp-form-title { font-family: ${font.display}; font-weight: 800; font-size: 1.1em; letter-spacing: 0.14em; text-transform: uppercase; text-align: center; }
+  .lp-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5em; }
+  .lp-form label { display: flex; flex-direction: column; gap: 0.2em; font-family: ${font.display}; font-weight: 700; font-size: 0.78em; letter-spacing: 0.08em; text-transform: uppercase; color: ${INK}; }
+  .lp-form .req { color: ${COLORS.bad}; }
+  .lp-form input, .lp-form textarea { font-family: ${font.body}; font-size: 1.22em; color: ${INK}; background: #F6E8C2; border: 1.5px solid ${INK}; border-radius: 0; padding: 0.3em 0.45em; box-sizing: border-box; width: 100%; resize: none; text-transform: none; letter-spacing: 0; }
+  .lp-form input:focus-visible, .lp-form textarea:focus-visible { outline: 2px solid ${INK}; outline-offset: 1px; }
+  .lp-form-note { font-size: 0.85em; line-height: 1.35; color: ${COLORS.good}; text-align: center; }
+  .lp-form-note.err { color: ${COLORS.bad}; }
+  .lp-submit { width: 100%; padding: 0.55em; }
+  .lp-write { width: 100%; font-size: 1.2em; padding: 0.7em; }
+  .lp-dialog { border: 0; padding: 0; background: transparent; width: min(92vw, 460px); max-width: none; overflow: visible; color: ${INK}; }
+  .lp-dialog::backdrop { background: rgba(20, 12, 6, 0.62); }
+  .lp-dialog-card { position: relative; box-sizing: border-box; font-size: 16px; padding: 2.4em 1.2em 1.2em; ${PAPER_BG} box-shadow: 0 18px 40px rgba(10, 6, 2, 0.6); }
+  .lp-dialog .lp-form { background: transparent; }
+  .lp-dialog .lp-form textarea { min-height: 6em; }
+  .lp-dialog-close {
+    position: absolute; top: 0.25em; right: 0.35em; width: 1.8em; height: 1.8em; border: 0; background: transparent; cursor: pointer;
+    font-family: ${font.display}; font-size: 1.4em; line-height: 1; color: ${INK};
+  }
+  .lp-dialog-close:focus-visible { outline: 2px solid ${INK}; outline-offset: 2px; }
+  @media (max-width: 420px) { .lp-dialog .lp-form-row { grid-template-columns: 1fr; } }
   .lp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7em; width: 100%; }
   .lp-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.6em; box-sizing: border-box; text-decoration: none; cursor: pointer;
@@ -1268,7 +1330,6 @@ const HOME_CSS = `
   .lp-btn:hover { background: ${INK}; color: ${COLORS.onAccent}; box-shadow: inset 0 0 0 3px ${INK}, inset 0 0 0 4px ${COLORS.onAccent}; }
   .lp-btn-solid { background: ${INK}; color: ${COLORS.onAccent}; box-shadow: inset 0 0 0 3px ${INK}, inset 0 0 0 4px ${COLORS.onAccent}; }
   .lp-btn-solid:hover { background: ${COLORS.accentHover}; }
-  .lp-talk { width: 100%; font-size: 1.2em; padding: 0.7em; }
   .lp-star { font-size: 0.8em; }
   .lp-footer { width: 100%; font-family: ${font.mono}; font-size: 0.74em; line-height: 1.6; color: ${INK}; }
   .lp-footer a { color: ${INK}; text-decoration: underline; text-underline-offset: 2px; }
@@ -1276,9 +1337,8 @@ const HOME_CSS = `
   .lp-tab:focus-visible, .lp-btn:focus-visible, .lp-wa:focus-visible, .lp-footer a:focus-visible { outline: 2px solid ${INK}; outline-offset: 3px; }
 
   @media (prefers-reduced-motion: reduce) {
-    .lp-wa::before, .lp-wa-spark { animation: none; }
-    .lp-wa-spark { opacity: 1; transform: none; }
-    .lp-wa::before { opacity: 0.6; }
+    .lp-phone-sparks, .lp-phone-buzz { animation: none; opacity: 1; transform: none; }
+    .lp-wa, .lp-tab, .lp-btn { transition: none; }
   }
 `;
 
@@ -1314,22 +1374,49 @@ function fitPoster(el) {
   if (!el) return;
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const width = Math.min(vw - 16, 860, Math.max(520, (vh - POSTER_TOP) * 0.92));
+  const width = Math.min(vw - 16, 1040, Math.max(520, (vh - POSTER_TOP) * 1.32));
   el.style.width = `${Math.round(width)}px`;
+  el.classList.toggle("wide", width >= 720);
   const side = (vw - width) / 2;
   const bottom = side >= 175 ? 30 : vw <= 600 ? 86 : 112;
-  const room = vh - POSTER_TOP - bottom;
-  let lo = 7, hi = 24;
+  const room = vh - POSTER_TOP - bottom - 2;
+  let lo = 8, hi = 24;
   for (let i = 0; i < 12; i++) {
     const mid = (lo + hi) / 2;
     el.style.fontSize = `${mid}px`;
     if (el.offsetHeight <= room) lo = mid; else hi = mid;
   }
-  el.style.fontSize = `${lo.toFixed(2)}px`;
+  el.style.fontSize = `${Math.floor(lo * 100) / 100}px`;
+  // If even the smallest size can't fit (a very short screen), let the page
+  // scroll rather than cut anything off.
+  el.parentElement?.classList.toggle("lp-home-scroll", el.offsetHeight > room);
 }
 
 function HomeScreen() {
   const posterRef = useRef(null);
+  // The Write to me form opens in a dialog: from the button, or from a
+  // "#write-to-me" link (Diego's tip uses one).
+  const dialogRef = useRef(null);
+  const openForm = () => {
+    const d = dialogRef.current;
+    if (!d || d.open) return;
+    if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+    d.querySelector("input")?.focus();
+  };
+  const closeForm = () => {
+    const d = dialogRef.current;
+    if (d?.close) d.close(); else d?.removeAttribute("open");
+  };
+  const onFormClosed = () => {
+    if (window.location.hash === "#write-to-me") window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+  };
+  useEffect(() => {
+    const check = () => { if (window.location.hash === "#write-to-me") openForm(); };
+    check();
+    window.addEventListener("hashchange", check);
+    window.addEventListener("popstate", check);
+    return () => { window.removeEventListener("hashchange", check); window.removeEventListener("popstate", check); };
+  }, []);
   useLayoutEffect(() => {
     const fit = () => fitPoster(posterRef.current);
     fit();
@@ -1351,8 +1438,8 @@ function HomeScreen() {
 
         <nav className="lp-tabs" aria-label="Main">
           {TOP_TABS.map((t, i) => (
-            <Link key={t.key} to={t.to || VIEW_PATH[t.key] || "/"} className="lp-tab lp-sparkle" style={{ "--d": `${(-i * 0.43).toFixed(2)}s` }}
-              aria-current={t.key === "home" ? "page" : undefined} aria-label={t.icon ? t.label : undefined} title={t.icon ? t.label : undefined}>
+            <Link key={t.key} to={t.to || VIEW_PATH[t.key] || "/"} className="lp-tab lp-neon" style={{ "--d": `${(-i * 0.7).toFixed(2)}s` }}
+              aria-current={t.key === "home" ? "page" : undefined}>
               <TabLabel t={t} />
             </Link>
           ))}
@@ -1364,30 +1451,42 @@ function HomeScreen() {
         </div>
         <div className="lp-thickrule" aria-hidden="true" />
         <p className="lp-band"><span className="star" aria-hidden="true">★</span><span className="txt">Life Coach</span><span className="star" aria-hidden="true">★</span></p>
-        <div className="lp-wa-row">
-          <span className="lp-dots" aria-hidden="true">• • •</span>
-          <a className="lp-wa" href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(HOME_WHATSAPP_MESSAGE)}`} target="_blank" rel="noopener noreferrer" aria-label="Chat with Benjamin on WhatsApp" data-testid="home-whatsapp">
-            <WhatsAppIcon />
-            {["s1", "s2", "s3", "s4"].map((k) => <span key={k} className={`lp-wa-spark ${k}`} aria-hidden="true">✦</span>)}
-          </a>
-          <span className="lp-dots" aria-hidden="true">• • •</span>
-        </div>
-
         <div className="lp-headrow">
           <LpBadge />
           <h2 className="lp-headline lp-ink"><span className="big">Feeling lonely</span> <span className="small">this Holiday Season?</span></h2>
           <LpBadge />
         </div>
-        <p className="lp-text">{HOME_HOLIDAY_OPENING}</p>
+        <div className="lp-middle">
+          <div className="lp-col lp-opening">
+            <p className="lp-dots" aria-hidden="true">• • •</p>
+            <p className="lp-text">{HOME_HOLIDAY_OPENING}</p>
+          </div>
+          <figure className="lp-phone" data-testid="home-telephone">
+            <img className="lp-phone-sparks" src="/telephone-sparks.webp" alt="" aria-hidden="true" width="760" height="532" />
+            <div className="lp-phone-buzz" data-testid="home-telephone-buzz">
+              <img src="/telephone.webp" alt="An old telephone" width="760" height="532" />
+              <a className="lp-wa lp-neon" href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(HOME_WHATSAPP_MESSAGE)}`} target="_blank" rel="noopener noreferrer" aria-label="Chat with Benjamin on WhatsApp" data-testid="home-whatsapp">
+                <WhatsAppIcon />
+              </a>
+            </div>
+            <img className="lp-phone-banner" src="/telephone-banner.webp" alt="Real Conversations" width="760" height="532" />
+          </figure>
+
+          <div className="lp-col lp-closing">
+            <p className="lp-dots" aria-hidden="true">• • •</p>
+            {HOME_HOLIDAY_CLOSING.map((t) => <p key={t} className="lp-text">{t}</p>)}
+          </div>
+        </div>
         <p className="lp-free"><strong className="lp-ink">It's absolutely free.</strong> <span>No charges, no catch, no obligations. Just a genuine conversation.</span></p>
-        {HOME_HOLIDAY_CLOSING.map((t) => <p key={t} className="lp-text">{t}</p>)}
         <p className="lp-welcome">You're welcome here. <b aria-label="heart">♥</b></p>
 
         <div className="lp-actions">
-          <Link to={VIEW_PATH.call} className="lp-btn lp-btn-solid lp-talk lp-sparkle" style={{ "--d": "-0.2s" }} data-testid="home-talk-now"><span className="lp-star" aria-hidden="true">★</span>Talk now<span className="lp-star" aria-hidden="true">★</span></Link>
+          <button type="button" className="lp-btn lp-btn-solid lp-write" onClick={openForm} aria-haspopup="dialog" data-testid="home-write-to-me">
+            <span className="lp-star" aria-hidden="true">★</span>Write to me<span className="lp-star" aria-hidden="true">★</span>
+          </button>
           <div className="lp-row">
-            <Link to={VIEW_PATH.exercises} className="lp-btn lp-sparkle" style={{ "--d": "-1.1s" }} data-testid="home-mind-exercises">Mind Exercises</Link>
-            <Link to={VIEW_PATH.games} className="lp-btn lp-sparkle" style={{ "--d": "-1.9s" }} data-testid="home-brain-games">Brain Games</Link>
+            <Link to={VIEW_PATH.exercises} className="lp-btn" data-testid="home-mind-exercises">Mind Exercises</Link>
+            <Link to={VIEW_PATH.games} className="lp-btn" data-testid="home-brain-games">Brain Games</Link>
           </div>
         </div>
 
@@ -1400,6 +1499,13 @@ function HomeScreen() {
         </footer>
         <LpFrameLine bottom />
       </section>
+
+      <dialog ref={dialogRef} className="lp-dialog" aria-label="Write to me" onClose={onFormClosed} onClick={(e) => { if (e.target === dialogRef.current) closeForm(); }} data-testid="write-to-me-dialog">
+        <div className="lp-dialog-card">
+          <button type="button" className="lp-dialog-close" onClick={closeForm} aria-label="Close">×</button>
+          <WriteToMeForm id="write-to-me" poster autoFocusName />
+        </div>
+      </dialog>
     </div>
   );
 }
@@ -3675,7 +3781,7 @@ function ContactScreen({ onNavigate }) {
 // always behind the front wall.
 // =================================================================
 const GUIDE_DOG_TIPS = {
-  home: { text: "New here? You can just write to me, no need to prepare anything.", link: { to: "/consultation", label: "Go to the form" } },
+  home: { text: "New here? You can just write to me, no need to prepare anything.", link: { href: "#write-to-me", label: "Go to the form" } },
   contact: { text: "Take your time. Reach out whenever you're ready." },
   exercises: { text: "Try the breathing exercise if you need a calm minute.", link: { to: "/exercises/breathing", label: "Open the breathing exercise" } },
   games: { text: "Sniffing out a challenge? Chess is my favourite.", link: { to: "/games/chess", label: "Play chess" } },
@@ -4170,6 +4276,12 @@ function GuideDog({ view }) {
     const el = document.getElementById("write-to-me");
     if (!el) return;
     e.preventDefault();
+    // On the home page the form lives in a dialog: the "#write-to-me" link opens it.
+    if (el.closest("dialog")) {
+      setOpen(false);
+      window.location.hash = "write-to-me";
+      return;
+    }
     el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
     setOpen(false);
   };
@@ -4574,31 +4686,16 @@ function ArticleScreen({ article }) {
 // =================================================================
 function pickRandomGame(excludeSet) { const remaining = GAMES.filter((g) => !excludeSet.has(g.key)); return remaining[randInt(0, remaining.length - 1)].key; }
 
-// "to" overrides VIEW_PATH (RV Lab lives inside Mind Exercises).
+// RV Lab is one of the Mind Exercises, so it has no tab of its own.
 const TOP_TABS = [
   { key: "home", label: "Home" },
   { key: "articles", label: "Articles" },
   { key: "exercises", label: "Mind Exercises" },
   { key: "games", label: "Brain Games" },
-  { key: "rvlab", label: "RV Lab", to: "/exercises/rv-lab" },
-  { key: "contact", label: "Write to me", icon: "pencil" },
 ];
 
-// A pencil for "Write to me": only the icon on the tabs, the icon and the
-// words in the menu.
-function PencilIcon({ size = 15 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" style={{ flexShrink: 0, display: "block" }}>
-      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z M14.5 5.5l3 3" />
-    </svg>
-  );
-}
-function TabLabel({ t, withText = false }) {
-  if (t.icon !== "pencil") return t.label;
-  if (!withText) return <PencilIcon />;
-  return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><PencilIcon />{t.label}</span>
-  );
+function TabLabel({ t }) {
+  return t.label;
 }
 const HAMBURGER_MENU_ITEMS = [
   ...TOP_TABS,
@@ -4733,10 +4830,7 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const Sheet = view === "home" ? Fragment : "div";
   const sheetProps = view === "home" ? {} : { className: "lp-sheet", "data-testid": "poster-sheet" };
-  // RV Lab lives inside Mind Exercises; light up whichever tab matches.
-  const tabActive = (t) => (t.key === "rvlab" ? view === "exercises" && exerciseTab === "rvlab"
-    : t.key === "exercises" ? view === "exercises" && exerciseTab !== "rvlab"
-      : view === t.key);
+  const tabActive = (t) => view === t.key;
 
   const [activeGame, setActiveGame] = useState(() => pickRandomGame(new Set()));
   const [phase, setPhase] = useState("intro");
@@ -4845,7 +4939,7 @@ export default function App() {
             .emotion-marquee-track { animation-duration: 400s !important; }
           }
           .fade-in { animation: fadeIn 0.35s ease both; }
-          ${SPARKLE_CSS}
+          ${NEON_CSS}
           /* Victorian letterpress: every page is a parchment poster pinned to a
              wooden board, with worn, slightly irregular ink on its headings. */
           html, body { margin: 0; }
@@ -4898,7 +4992,7 @@ export default function App() {
               {TOP_TABS.map((t, i) => (
                 <Fragment key={t.key}>
                   {i > 0 && " "}
-                  <Link to={t.to || VIEW_PATH[t.key] || "/"} className="nav-btn lp-sparkle" aria-label={t.icon ? t.label : undefined} title={t.icon ? t.label : undefined} style={{ "--d": `${(-i * 0.43).toFixed(2)}s`, ...styles(c).cornerBtn, ...(tabActive(t) ? styles(c).cornerBtnActive : {}) }}>
+                  <Link to={t.to || VIEW_PATH[t.key] || "/"} className="nav-btn lp-neon" style={{ "--d": `${(-i * 0.7).toFixed(2)}s`, ...styles(c).cornerBtn, ...(tabActive(t) ? styles(c).cornerBtnActive : {}) }}>
                     <TabLabel t={t} />
                   </Link>
                 </Fragment>
@@ -4918,7 +5012,7 @@ export default function App() {
                   <div style={styles(c).hamburgerMenu}>
                     {HAMBURGER_MENU_ITEMS.map((t) => (
                       <Link key={t.key} to={t.to || VIEW_PATH[t.key] || "/"} onClick={() => setMenuOpen(false)} className="nav-btn" style={{ ...styles(c).hamburgerMenuItem, ...(tabActive(t) ? styles(c).cornerBtnActive : {}) }}>
-                        <TabLabel t={t} withText />
+                        <TabLabel t={t} />
                       </Link>
                     ))}
                   </div>
