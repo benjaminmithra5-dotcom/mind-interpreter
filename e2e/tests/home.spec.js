@@ -1,7 +1,7 @@
 import { test, expect } from "./helpers.js";
 
-// The home page: one Victorian poster pinned to a wooden board, fitted to
-// the screen with no scrolling. The tabs, Benjamin's picture and name,
+// The home page: one poster in the style of an old Texas "wanted" poster,
+// pinned to a wooden board, fitted to the screen with no scrolling. The tabs, Benjamin's picture and name,
 // "Life Coach", WhatsApp, the holiday message, Talk now, Mind Exercises
 // and Brain Games, and the footer are all inside it.
 const TABS = ["Home", "Articles", "Mind Exercises", "Brain Games", "RV Lab", "Write to me"];
@@ -64,7 +64,7 @@ test("Talk now sits in the footer, with the copyright and the policies", async (
   await expect(contact.locator("main").getByRole("link", { name: "Talk now" })).toHaveAttribute("href", "/call");
 });
 
-test("Benjamin's picture in a square frame, next to his name", async ({ open }) => {
+test("Benjamin's picture in a square black frame, next to his name", async ({ open }) => {
   const page = await open("/", { viewport: { width: 1280, height: 800 } });
   const photo = page.getByTestId("home-photo");
   await expect(photo).toHaveAttribute("src", "/benjamin-mithra.jpg");
@@ -73,12 +73,18 @@ test("Benjamin's picture in a square frame, next to his name", async ({ open }) 
   expect(Math.abs(p.width - p.height)).toBeLessThan(1);
   expect(p.x + p.width).toBeLessThanOrEqual(h.x);
   expect(p.y).toBeLessThan(h.y + h.height);
-  expect(await photo.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("double");
+  expect(await photo.evaluate((el) => [getComputedStyle(el).borderTopStyle, getComputedStyle(el).borderTopColor, getComputedStyle(el).outlineStyle])).toEqual(["solid", "rgb(18, 12, 10)", "solid"]);
 });
 
-test("WhatsApp sits under Life Coach; the floating button is gone", async ({ open }) => {
+test("WhatsApp sits under Life Coach, big, green and sparkling; the floating button is gone", async ({ open }) => {
   const page = await open("/", { viewport: { width: 1280, height: 800 } });
   const wa = page.getByTestId("home-whatsapp");
+  expect(await wa.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(37, 211, 102)");
+  const size = await wa.boundingBox();
+  const tab = await page.getByTestId("poster").getByRole("link", { name: "Articles", exact: true }).boundingBox();
+  expect(size.height).toBeGreaterThan(tab.height * 1.6);
+  await expect(wa.locator(".lp-wa-spark")).toHaveCount(4);
+  expect(await page.evaluate(() => document.getAnimations().filter((a) => a.animationName === "lpHalo").length)).toBe(1);
   await expect(wa).toHaveAttribute("href", /^https:\/\/wa\.me\/447440573315\?text=/);
   await expect(wa).toHaveAttribute("aria-label", "Chat with Benjamin on WhatsApp");
   const ribbon = await page.getByTestId("poster").getByText("Life Coach", { exact: true }).boundingBox();
@@ -116,23 +122,59 @@ test("the whole poster fits the screen with no scrolling, on laptops and phones"
   }
 });
 
-test("the poster style: wood behind, parchment, Victorian type, a double border and pins", async ({ open }) => {
+test("the poster style: wanted-poster paper and dark ink, Victorian type, pins, and wood behind", async ({ open }) => {
   const page = await open("/", { viewport: { width: 1280, height: 800 } });
   const poster = page.getByTestId("poster");
-  expect(await poster.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("double");
+  expect(await poster.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(234, 211, 158)");
   await expect(poster.locator(".lp-pin")).toHaveCount(2);
+  await expect(poster.locator(".lp-frameline")).toHaveCount(2);
+  await expect(poster.locator(".lp-badge")).toHaveCount(2);
   expect(await page.locator("#hm-title").evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Ultra");
   expect(await page.locator(".lp-text").first().evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Old Standard TT");
-  expect(await page.locator("#hm-title").evaluate((el) => getComputedStyle(el).color)).toBe("rgb(36, 23, 15)");
+  // Dark, solid ink: no faded letters.
+  for (const sel of ["#hm-title", ".lp-text", ".lp-footer", ".lp-headline"]) {
+    expect(await page.locator(sel).first().evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).opacity]), sel).toEqual(["rgb(71, 35, 23)", "1"]);
+  }
+  expect(await page.evaluate(() => document.querySelectorAll("#lp-ink feComposite").length)).toBe(0);
+  // The board behind is wood.
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector("[aria-hidden=true] > div")).backgroundImage)).toContain("data:image/svg+xml");
   // Every other page sits on its own pinned poster sheet on the board.
   for (const path of ["/games", "/exercises", "/articles", "/consultation", "/faq"]) {
     const p = await open(path, { viewport: { width: 1280, height: 800 } });
     const sheet = p.getByTestId("poster-sheet");
     await expect(sheet, path).toHaveCount(1);
-    expect(await sheet.evaluate((el) => getComputedStyle(el).borderTopStyle), path).toBe("double");
+    expect(await sheet.evaluate((el) => getComputedStyle(el).backgroundColor), path).toBe("rgb(234, 211, 158)");
     await expect(sheet.locator("main")).toHaveCount(1);
     expect(await noSidewaysScroll(p), path).toBe(true);
   }
+});
+
+test("the tabs and the Talk now, Mind Exercises and Brain Games buttons sparkle; reduced motion keeps them still", async ({ open }) => {
+  const page = await open("/", { viewport: { width: 1280, height: 800 } });
+  const sparkly = page.getByTestId("poster").locator(".lp-sparkle");
+  await expect(sparkly).toHaveCount(6 + 3);
+  for (const id of ["home-talk-now", "home-mind-exercises", "home-brain-games"]) await expect(page.getByTestId(id)).toHaveClass(/lp-sparkle/);
+  const names = await page.evaluate(() => [...new Set(document.getAnimations().map((a) => a.animationName))]);
+  for (const n of ["lpGlow", "lpTwinkle"]) expect(names).toContain(n);
+  // Only opacity, transform and a drop-shadow: the layout never moves.
+  const props = await page.evaluate(() => {
+    const out = {};
+    for (const sheet of document.styleSheets) {
+      let rules = [];
+      try { rules = [...sheet.cssRules]; } catch { continue; }
+      for (const r of rules) if (r instanceof CSSKeyframesRule && r.name.startsWith("lp")) out[r.name] = [...new Set([...r.cssRules].flatMap((k) => [...k.style]))].sort();
+    }
+    return out;
+  });
+  expect(props).toEqual({ lpGlow: ["filter"], lpTwinkle: ["opacity", "transform"], lpHalo: ["opacity", "transform"] });
+  const box1 = await page.getByTestId("home-talk-now").boundingBox();
+  await page.waitForTimeout(900);
+  expect(await page.getByTestId("home-talk-now").boundingBox()).toEqual(box1);
+  // The other pages' tabs sparkle too.
+  const contact = await open("/consultation", { viewport: { width: 1280, height: 800 } });
+  await expect(contact.locator(".top-tabs a.lp-sparkle")).toHaveCount(6);
+  const still = await open("/", { viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+  expect(await still.evaluate(() => document.getAnimations().filter((a) => String(a.animationName).startsWith("lp")).length)).toBe(0);
 });
 
 test("Diego's tip on the home page leads to the Write to Me form", async ({ open }) => {
