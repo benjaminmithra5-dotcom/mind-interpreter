@@ -159,6 +159,45 @@ test("a thin neon light runs round the tabs and WhatsApp; no sparkles anywhere",
   expect(await still.evaluate(() => document.getAnimations().filter((a) => ["lpBeam", "lpBuzz", "lpSplash"].includes(a.animationName)).length)).toBe(0);
 });
 
+test("Christmas pictures beside the headline: two on each side, one on a phone", async ({ open }) => {
+  const page = await open("/", { viewport: { width: 1366, height: 768 } });
+  await settle(page);
+  const art = page.getByTestId("home-xmas-art");
+  expect(await art.evaluateAll((els) => els.map((e) => e.getAttribute("src")))).toEqual(["/xmas-gift.webp", "/xmas-stocking.webp", "/xmas-cane.webp", "/xmas-ginger.webp"]);
+  for (let i = 0; i < 4; i++) await expect(art.nth(i)).toBeVisible();
+  await expect(page.locator(".lp-badge")).toHaveCount(0);
+  // Left of the headline, then right of it, and decorative only.
+  const h = await page.locator(".lp-headline").boundingBox();
+  expect((await art.nth(1).boundingBox()).x + (await art.nth(1).boundingBox()).width).toBeLessThanOrEqual(h.x);
+  expect((await art.nth(2).boundingBox()).x).toBeGreaterThanOrEqual(h.x + h.width);
+  await expect(page.locator(".lp-xmas").first()).toHaveAttribute("aria-hidden", "true");
+  const phone = await open("/", { viewport: { width: 390, height: 844 } });
+  await settle(phone);
+  const small = phone.getByTestId("home-xmas-art");
+  await expect(small.nth(0)).toBeVisible();
+  await expect(small.nth(1)).toBeHidden();
+  await expect(small.nth(2)).toBeVisible();
+  await expect(small.nth(3)).toBeHidden();
+});
+
+test("on a phone, It's absolutely free sits right under Real Conversations", async ({ open }) => {
+  const phone = await open("/", { viewport: { width: 390, height: 844 } });
+  await settle(phone);
+  await phone.evaluate(() => document.getAnimations().forEach((a) => a.pause()));
+  const tel = await phone.getByTestId("home-telephone").boundingBox();
+  const free = await phone.locator(".lp-free").boundingBox();
+  const opening = await phone.getByText(/^You don't have to spend the holidays/).boundingBox();
+  expect(free.y).toBeGreaterThanOrEqual(tel.y + tel.height - 1);
+  expect(free.y - (tel.y + tel.height)).toBeLessThan(20);
+  expect(opening.y).toBeGreaterThan(free.y + free.height - 1);
+  // On a laptop it stays below the three columns.
+  const laptop = await open("/", { viewport: { width: 1366, height: 768 } });
+  await settle(laptop);
+  const lt = await laptop.getByTestId("home-telephone").boundingBox();
+  const lf = await laptop.locator(".lp-free").boundingBox();
+  expect(lf.y).toBeGreaterThan(lt.y + lt.height - 1);
+});
+
 test("Benjamin's picture in a square black frame, next to his name", async ({ open }) => {
   const page = await open("/", { viewport: { width: 1366, height: 768 } });
   await settle(page);
