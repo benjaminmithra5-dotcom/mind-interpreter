@@ -48,7 +48,7 @@
         "author": { "@id": "https://benjaminmithra.com/#person" }
       }
     </script>
-    <script type="module" crossorigin="" src="/assets/index-C_ojWYtD.js"></script>
+    <script type="module" crossorigin="" src="/assets/index-SNHyU8u4.js"></script>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rokkitt:wght@400;500;600;700;800&amp;family=Ultra&amp;family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&amp;family=Courier+Prime:wght@400;700&amp;display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rokkitt:wght@400;500;600;700;800&amp;family=Ultra&amp;family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&amp;family=Courier+Prime:wght@400;700&amp;display=swap"></head>
   <body>
     <div id="root"><div style="position: relative; min-height: 100vh; background: rgb(226, 196, 142); color: rgb(71, 35, 23); font-family: &quot;Old Standard TT&quot;, Georgia, serif; display: flex; flex-direction: column; align-items: center;"><style>
@@ -96,24 +96,19 @@
           }
           .fade-in { animation: fadeIn 0.35s ease both; }
           
-  /* Sparkle: a soft golden glow that comes and goes, and two little stars
-     that twinkle at opposite corners, each element on its own beat. Only
-     opacity, transform and a drop-shadow change: nothing moves the layout. */
-  .lp-sparkle { position: relative; animation: lpGlow 2.6s ease-in-out infinite; animation-delay: var(--d, 0s); }
-  .lp-sparkle::before, .lp-sparkle::after {
-    content: "✦" / ""; position: absolute; font-size: 1.3em; line-height: 1; color: #FFF6C8; pointer-events: none;
-    text-shadow: 0 0 0.25em #FFC43A, 0 0 0.6em #FFB300, 0 0 1px #8A5A00; animation: lpTwinkle 2.6s ease-in-out infinite;
+  @property --lp-beam { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+  .lp-neon { position: relative; }
+  .lp-neon::after {
+    content: ""; position: absolute; inset: -3px; border-radius: inherit; padding: 2px; pointer-events: none;
+    background: conic-gradient(from var(--lp-beam), transparent 0deg 230deg, rgba(102, 246, 255, 0.15) 260deg, #66F6FF 320deg, #EAFFFF 338deg, transparent 352deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    filter: drop-shadow(0 0 3px #66F6FF) drop-shadow(0 0 6px rgba(102, 246, 255, 0.6));
+    animation: lpBeam 2.8s linear infinite; animation-delay: var(--d, 0s);
   }
-  .lp-sparkle::before { top: -0.62em; right: -0.5em; animation-delay: var(--d, 0s); }
-  .lp-sparkle::after { bottom: -0.62em; left: -0.5em; animation-delay: calc(var(--d, 0s) - 1.3s); }
-  @keyframes lpGlow { 0%, 100% { filter: drop-shadow(0 0 0 rgba(255, 196, 64, 0)); } 50% { filter: drop-shadow(0 0 0.45em rgba(255, 190, 50, 0.95)); } }
-  @keyframes lpTwinkle { 0%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); } 40% { opacity: 1; transform: scale(1.15) rotate(45deg); } 60% { opacity: 1; transform: scale(0.9) rotate(70deg); } 85% { opacity: 0; transform: scale(0.2) rotate(90deg); } }
-  @keyframes lpHalo { 0% { opacity: 0.95; transform: scale(0.8); } 100% { opacity: 0; transform: scale(1.35); } }
+  @keyframes lpBeam { to { --lp-beam: 360deg; } }
   @media (prefers-reduced-motion: reduce) {
-    .lp-sparkle, .lp-sparkle::before, .lp-sparkle::after, .lp-wa::before, .lp-wa-spark { animation: none; }
-    .lp-sparkle::before, .lp-sparkle::after, .lp-wa-spark { opacity: 1; transform: none; }
-    .lp-sparkle { filter: drop-shadow(0 0 0.3em rgba(255, 190, 50, 0.8)); }
-    .lp-tab, .lp-btn, .lp-wa { transition: none; }
+    .lp-neon::after { animation: none; background: #66F6FF; opacity: 0.85; }
   }
 
           /* Victorian letterpress: every page is a parchment poster pinned to a
