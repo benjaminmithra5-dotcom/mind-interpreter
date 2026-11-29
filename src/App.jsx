@@ -1281,10 +1281,15 @@ const HOME_CSS = `
   .lp-col .lp-text { text-align: center; }
   .lp-dots { letter-spacing: 0.5em; font-weight: 700; line-height: 1; }
   .lp-poster:not(.wide) .lp-middle { grid-template-columns: minmax(0, 1fr); gap: 0.55em; justify-items: center; }
-  .lp-poster:not(.wide) .lp-phone { order: -1; width: 17em; }
+  .lp-poster:not(.wide) .lp-phone { order: -2; width: 17em; }
+  .lp-poster:not(.wide) .lp-free { order: -1; }
+  .lp-poster.wide .lp-free { grid-column: 1 / -1; justify-self: center; }
   .lp-poster:not(.wide) .lp-dots { display: none; }
   .lp-headrow { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.6em; width: 100%; }
-  .lp-badge { width: 3.4em; height: 3.4em; color: ${INK}; }
+  .lp-xmas { display: flex; align-items: flex-end; gap: 0.5em; }
+  .lp-xmas img { height: 4.6em; width: auto; display: block; }
+  .lp-poster:not(.wide) .lp-xmas img + img { display: none; }
+  .lp-poster:not(.wide) .lp-xmas img { height: 4em; }
   .lp-headline { font-family: ${font.poster}; font-weight: 400; text-transform: uppercase; line-height: 1.02; }
   .lp-headline span { display: block; }
   .lp-headline .big { font-size: 2.15em; }
@@ -1352,17 +1357,18 @@ function LpFrameLine({ bottom = false }) {
   );
 }
 
-// A six-pointed star badge, like a sheriff's, without any words.
-function LpBadge() {
-  const tips = [0, 60, 120, 180, 240, 300].map((a) => [50 + 44 * Math.sin((a * Math.PI) / 180), 50 - 44 * Math.cos((a * Math.PI) / 180)]);
+// Christmas pictures from Benjamin's woodcut sheet, in black, beside the
+// headline: two on each side (one on a phone).
+const XMAS_ART = {
+  gift: { w: 231, h: 249 }, stocking: { w: 194, h: 271 }, cane: { w: 142, h: 264 }, ginger: { w: 224, h: 262 },
+};
+function LpXmasArt({ pics }) {
   return (
-    <svg className="lp-badge" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-      <path fill="currentColor" d="M50 8 L61 31 L86 29 L72 50 L86 71 L61 69 L50 92 L39 69 L14 71 L28 50 L14 29 L39 31 Z" />
-      {tips.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="5.5" fill="currentColor" />)}
-      <circle cx="50" cy="50" r="17" fill="none" stroke="#EAD39E" strokeWidth="2.2" />
-      <circle cx="50" cy="50" r="9" fill="#EAD39E" />
-      <circle cx="50" cy="50" r="5" fill="currentColor" />
-    </svg>
+    <div className="lp-xmas" aria-hidden="true">
+      {pics.map((name) => (
+        <img key={name} src={`/xmas-${name}.webp`} alt="" width={XMAS_ART[name].w} height={XMAS_ART[name].h} className={`lp-xmas-${name}`} data-testid="home-xmas-art" />
+      ))}
+    </div>
   );
 }
 
@@ -1452,9 +1458,9 @@ function HomeScreen() {
         <div className="lp-thickrule" aria-hidden="true" />
         <p className="lp-band"><span className="star" aria-hidden="true">★</span><span className="txt">Life Coach</span><span className="star" aria-hidden="true">★</span></p>
         <div className="lp-headrow">
-          <LpBadge />
+          <LpXmasArt pics={["gift", "stocking"]} />
           <h2 className="lp-headline lp-ink"><span className="big">Feeling lonely</span> <span className="small">this Holiday Season?</span></h2>
-          <LpBadge />
+          <LpXmasArt pics={["cane", "ginger"]} />
         </div>
         <div className="lp-middle">
           <div className="lp-col lp-opening">
@@ -1476,8 +1482,8 @@ function HomeScreen() {
             <p className="lp-dots" aria-hidden="true">• • •</p>
             {HOME_HOLIDAY_CLOSING.map((t) => <p key={t} className="lp-text">{t}</p>)}
           </div>
+          <p className="lp-free"><strong className="lp-ink">It's absolutely free.</strong> <span>No charges, no catch, no obligations. Just a genuine conversation.</span></p>
         </div>
-        <p className="lp-free"><strong className="lp-ink">It's absolutely free.</strong> <span>No charges, no catch, no obligations. Just a genuine conversation.</span></p>
         <p className="lp-welcome">You're welcome here. <b aria-label="heart">♥</b></p>
 
         <div className="lp-actions">
