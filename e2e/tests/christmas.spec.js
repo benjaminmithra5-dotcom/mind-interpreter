@@ -142,6 +142,19 @@ test("Diego wears a Santa cap, his roof has snow and lights, and a tree stands b
   const page = await open("/faq", { viewport: { width: 1280, height: 900 } });
   await page.locator(".gd-scene").waitFor();
   await expect(page.getByTestId("santa-cap")).toHaveCount(1);
+  // A mild teal-green house; its lights and the tree's blink in turn like serial lights.
+  expect(await page.getByTestId("diego-house").locator("path").first().getAttribute("fill")).toBe("#9FCEC2");
+  const lights = page.getByTestId("diego-light");
+  expect(await lights.count()).toBeGreaterThanOrEqual(19);
+  const groups = await lights.evaluateAll((els) => els.slice(0, 6).map((el) => el.classList.contains("xmas-blink-b") ? "b" : "a"));
+  expect(groups).toEqual(["a", "b", "a", "b", "a", "b"]);
+  expect(await page.evaluate(() => document.getAnimations().filter((a) => a.animationName === "xmasBlink" && a.effect.target.closest(".gd-scene")).length)).toBeGreaterThanOrEqual(19);
+  // A stack of three colourful presents to the right of the tree.
+  await expect(page.getByTestId("diego-gift")).toHaveCount(3);
+  const gifts = await page.getByTestId("diego-gifts").boundingBox();
+  const treeBox = await page.getByTestId("christmas-tree").boundingBox();
+  expect(gifts.x).toBeGreaterThanOrEqual(treeBox.x + treeBox.width - 2);
+  expect(gifts.height).toBeGreaterThan(gifts.width * 0.8); // stacked up
   // A light fawn coat, and a red collar with a gold star tag.
   await expect(page.getByTestId("diego-star")).toHaveAttribute("fill", "#F2B83B");
   expect(await page.locator(".gd-scene g[clip-path] > path").first().evaluate((el) => el.closest("g").getAttribute("fill"))).toBe("#D9A66B");

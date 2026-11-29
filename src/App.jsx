@@ -4023,6 +4023,11 @@ function GdLeg({ x }) {
 
 const DIEGO_COAT = "#D9A66B";
 const DIEGO_EARS = "#B07A45";
+// Diego's house: a mild teal green.
+const HOUSE_WALL = "#9FCEC2";
+const HOUSE_ROOF = "#86BDB0";
+const HOUSE_BOARDS = "#5E9A8D";
+const HOUSE_EDGE = "#2F5F57";
 
 function GuideDogScene({ nodes, scale }) {
   const r = (key) => (el) => { nodes[key] = el; };
@@ -4089,10 +4094,10 @@ function GuideDogScene({ nodes, scale }) {
         </g>
       </g>
       {/* The house's front wall, with the doorway cut out, over the dog. */}
-      <g stroke={accent} strokeWidth="1.6" strokeLinejoin="round">
-        <path d={`M6 44 L50 6 L94 44 V100 H6 Z ${GD_DOOR}`} fillRule="evenodd" fill={COLORS.surface} />
-        <path fill="none" stroke={earFill} strokeWidth="0.9" d="M8 58 H22 M78 58 H92 M8 72 H22 M78 72 H92 M8 86 H22 M78 86 H92" />
-        <path d="M50 0 L104 46 L98 51 L50 9 L2 51 L-4 46 Z" fill={COLORS.surface} />
+      <g stroke={HOUSE_EDGE} strokeWidth="1.6" strokeLinejoin="round" data-testid="diego-house">
+        <path d={`M6 44 L50 6 L94 44 V100 H6 Z ${GD_DOOR}`} fillRule="evenodd" fill={HOUSE_WALL} />
+        <path fill="none" stroke={HOUSE_BOARDS} strokeWidth="0.9" d="M8 58 H22 M78 58 H92 M8 72 H22 M78 72 H92 M8 86 H22 M78 86 H92" />
+        <path d="M50 0 L104 46 L98 51 L50 9 L2 51 L-4 46 Z" fill={HOUSE_ROOF} />
         <path fill="none" strokeLinecap="round" d="M2 100 H98" />
       </g>
       {CHRISTMAS_THEME && <GdChristmas />}
@@ -4125,12 +4130,38 @@ const GD_EAVE_LIGHTS = (() => {
 const GD_TREE_LIGHTS = [[121, 47], [134, 44], [116, 67], [128, 63], [140, 68], [112, 88], [124, 84], [137, 86], [145, 90]];
 const GD_TREE_BALLS = [[129, 34], [122, 56], [137, 57], [119, 78], [133, 75], [128, 92]];
 
+// One bulb on the house or the tree. Like the lights across the top of the
+// page, every other bulb is on while its neighbours are off, then they swap.
 function GdLight({ x, y, i, r = 1.9 }) {
   const color = XMAS_BULBS[i % XMAS_BULBS.length];
   return (
-    <g>
-      <circle className="xmas-glow" cx={x} cy={y} r={r * 1.9} fill={color} opacity="0.9" style={{ animationDelay: `${-((i * 0.9) % 3).toFixed(2)}s` }} />
+    <g className={`xmas-blink xmas-blink-${i % 2 ? "b" : "a"}`} data-testid="diego-light">
+      <circle cx={x} cy={y} r={r * 1.9} fill={color} opacity="0.9" />
       <ellipse cx={x} cy={y} rx={r * 0.8} ry={r} fill={color} stroke={GD_INK} strokeWidth="0.5" />
+    </g>
+  );
+}
+
+// A small stack of wrapped presents to the right of the tree.
+const GD_GIFTS = [
+  // [x, y, width, height, paper, ribbon]
+  [153, 85, 34, 15, "#D8403A", "#F2C14E"],
+  [157, 72, 26, 13, "#2F8F57", "#E0413A"],
+  [161, 62, 18, 10, "#2F7FD8", "#F4F1EA"],
+];
+function GdGifts() {
+  return (
+    <g data-testid="diego-gifts">
+      {GD_GIFTS.map(([x, y, w, h, paper, ribbon], i) => (
+        <g key={i} data-testid="diego-gift">
+          <rect x={x} y={y} width={w} height={h} rx="0.8" fill={paper} {...GD_OUTLINE} />
+          <path fill={ribbon} d={`M${x + w / 2 - 1.6} ${y} H${x + w / 2 + 1.6} V${y + h} H${x + w / 2 - 1.6} Z M${x} ${y + h / 2 - 1.3} H${x + w} V${y + h / 2 + 1.3} H${x} Z`} />
+          <path fill="none" stroke={GD_INK} strokeWidth="0.6" d={`M${x + w / 2 - 1.6} ${y} V${y + h} M${x + w / 2 + 1.6} ${y} V${y + h}`} opacity="0.5" />
+        </g>
+      ))}
+      {/* A bow on the top present. */}
+      <path fill="#F4F1EA" stroke={GD_INK} strokeWidth="0.7" strokeLinejoin="round" d="M170 62 C166 56 162 58 164 61.5 Z M170 62 C174 56 178 58 176 61.5 Z" />
+      <circle cx="170" cy="61.6" r="1.4" fill="#F4F1EA" stroke={GD_INK} strokeWidth="0.6" />
     </g>
   );
 }
@@ -4144,6 +4175,7 @@ function GdChristmas() {
       {/* Lights along the roof. */}
       <path fill="none" stroke="#2B3B3C" strokeWidth="0.7" d="M-1 48.6 L50 4.6 L101 48.6" />
       {GD_EAVE_LIGHTS.map(([x, y], i) => <GdLight key={`e${i}`} x={x} y={y} i={i} />)}
+      <GdGifts />
       {/* The tree. */}
       <g data-testid="christmas-tree">
         <rect x="124" y="92" width="8" height="8" rx="1" fill="#7A4E2D" {...GD_OUTLINE} />
