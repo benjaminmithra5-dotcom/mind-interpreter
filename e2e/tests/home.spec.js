@@ -3,8 +3,9 @@ import { test, expect } from "./helpers.js";
 // The home page: one poster in the style of an old Texas "wanted" poster,
 // pinned to a wooden board, fitted to the screen with no scrolling. Inside:
 // the tabs, Benjamin's picture and name, "Life Coach", an old telephone
-// with WhatsApp in place of its dial, the holiday message, the Write to Me
-// form, Mind Exercises and Brain Games, and the footer (with Talk now).
+// with WhatsApp in place of its dial, the holiday message, a Write to me
+// button (it opens the form), Mind Exercises and Brain Games, and the
+// footer (with Talk now).
 const TABS = ["Home", "Articles", "Mind Exercises", "Brain Games"];
 const FITS = [[1280, 720], [1366, 768], [1440, 900], [1920, 1080], [1024, 768], [768, 1024], [390, 844], [360, 740]];
 // Wait for the web fonts: the poster refits itself once they arrive.
@@ -34,16 +35,41 @@ test("the heading, the holiday message and the form, all inside the poster", asy
     "Let's share a conversation, a smile and a little happiness. Sometimes, a friendly voice can make all the difference.",
     "You're welcome here. ♥",
   ]) await expect(poster.getByText(line, { exact: true })).toBeVisible();
-  // The Write to Me form is where the Talk now button was; there's no Talk now button.
-  const form = poster.locator("#write-to-me");
-  await expect(form).toBeVisible();
+  // A Write to me button where the Talk now button was, with Mind Exercises and Brain Games below it.
+  const write = poster.getByTestId("home-write-to-me");
+  await expect(write).toHaveAccessibleName("Write to me");
+  await expect(poster.getByTestId("home-talk-now")).toHaveCount(0);
+  await expect(page.locator("#write-to-me")).toBeHidden();
+  const [w, e, g] = [await write.boundingBox(), await poster.getByTestId("home-mind-exercises").boundingBox(), await poster.getByTestId("home-brain-games").boundingBox()];
+  expect(e.y).toBeGreaterThan(w.y + w.height - 1);
+  expect(Math.abs(e.y - g.y)).toBeLessThan(2);
+  expect(g.x).toBeGreaterThan(e.x + e.width - 1);
+});
+
+test("Write to me opens the form in a dialog; it checks the fields and closes again", async ({ open }) => {
+  const page = await open("/", { viewport: { width: 1366, height: 768 } });
+  await page.getByTestId("home-write-to-me").click();
+  const dialog = page.getByRole("dialog", { name: "Write to me" });
+  await expect(dialog).toBeVisible();
+  const form = dialog.locator("#write-to-me");
   await expect(form.getByText("Write to Me", { exact: true })).toBeVisible();
   for (const name of ["Name *", "Email id *", "Message *"]) await expect(form.getByLabel(name)).toBeVisible();
-  await expect(poster.getByTestId("home-talk-now")).toHaveCount(0);
-  await expect(poster.getByRole("button", { name: "Submit" })).toBeVisible();
-  // An empty form asks for the details instead of sending.
-  await poster.getByRole("button", { name: "Submit" }).click();
+  await expect(form.getByLabel("Name *")).toBeFocused();
+  await form.getByRole("button", { name: "Submit" }).click();
   await expect(form.getByRole("alert")).toHaveText("Please fill in your name, email id, and message before submitting.");
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(dialog).toBeHidden();
+  // Escape closes it too, and it fits on a phone.
+  const phone = await open("/", { viewport: { width: 390, height: 844 } });
+  await phone.getByTestId("home-write-to-me").click();
+  const d2 = phone.getByRole("dialog", { name: "Write to me" });
+  await expect(d2).toBeVisible();
+  const b = await d2.boundingBox();
+  expect(b.x).toBeGreaterThanOrEqual(0);
+  expect(b.x + b.width).toBeLessThanOrEqual(390);
+  expect(b.y + b.height).toBeLessThanOrEqual(844);
+  await phone.keyboard.press("Escape");
+  await expect(d2).toBeHidden();
 });
 
 test("the tabs: Home, Articles, Mind Exercises and Brain Games (no RV Lab, no pencil)", async ({ open }) => {
@@ -71,11 +97,17 @@ test("Talk now sits in the footer, with the copyright and the policies", async (
   ]);
 });
 
-test("the telephone sits under Life Coach, with WhatsApp in place of the dial and Real Conversations below", async ({ open }) => {
+test("the telephone sits in the middle, with WhatsApp in place of the dial and Real Conversations below", async ({ open }) => {
   const page = await open("/", { viewport: { width: 1366, height: 768 } });
   await settle(page);
+  // Measure with the phone still.
+  await page.evaluate(() => document.getAnimations().forEach((a) => { if (["lpBuzz", "lpSplash"].includes(a.animationName)) { a.pause(); a.currentTime = 2000; } }));
   const phone = page.getByTestId("home-telephone");
-  await expect(phone.getByRole("img", { name: "An old telephone above a banner that reads Real Conversations" })).toHaveAttribute("src", "/telephone.webp");
+  await expect(phone.getByRole("img", { name: "An old telephone" })).toHaveAttribute("src", "/telephone.webp");
+  await expect(phone.getByRole("img", { name: "Real Conversations" })).toHaveAttribute("src", "/telephone-banner.webp");
+  // The phone and WhatsApp vibrate together; the banner stays still.
+  await expect(page.getByTestId("home-telephone-buzz").getByTestId("home-whatsapp")).toHaveCount(1);
+  await expect(page.getByTestId("home-telephone-buzz").getByRole("img", { name: "Real Conversations" })).toHaveCount(0);
   const wa = page.getByTestId("home-whatsapp");
   await expect(wa).toHaveAttribute("href", /^https:\/\/wa\.me\/447440573315\?text=/);
   await expect(wa).toHaveAttribute("aria-label", "Chat with Benjamin on WhatsApp");
@@ -87,9 +119,15 @@ test("the telephone sits under Life Coach, with WhatsApp in place of the dial an
   expect(Math.abs(w.y + w.height / 2 - (p.y + p.height * 0.388))).toBeLessThan(2);
   const band = await page.getByTestId("poster").getByText("Life Coach", { exact: true }).boundingBox();
   expect(p.y).toBeGreaterThan(band.y + band.height - 1);
-  // The spark lines flash like a ringing phone: opacity and scale only.
-  expect((await keyframeProps(page)).lpRing).toEqual(["opacity", "transform"]);
-  expect(await page.evaluate(() => document.getAnimations().filter((a) => a.animationName === "lpRing").length)).toBe(1);
+  // A mild buzz every 2.6 seconds (transform only), and the lines splash out with it.
+  const props = await keyframeProps(page);
+  expect(props.lpBuzz).toEqual(["transform"]);
+  expect(props.lpSplash).toEqual(["opacity", "transform"]);
+  const timing = await page.evaluate(() => document.getAnimations().filter((a) => ["lpBuzz", "lpSplash"].includes(a.animationName)).map((a) => [a.animationName, a.effect.getTiming().duration]));
+  expect(timing.sort()).toEqual([["lpBuzz", 2600], ["lpSplash", 2600]]);
+  // The phone is in the middle of the poster.
+  const poster = await page.getByTestId("poster").boundingBox();
+  expect(Math.abs(p.x + p.width / 2 - (poster.x + poster.width / 2))).toBeLessThan(4);
   // No floating WhatsApp button on any page.
   for (const path of ["/", "/faq", "/games", "/consultation"]) {
     const pg = await open(path, { viewport: { width: 1280, height: 800 } });
@@ -118,7 +156,7 @@ test("a thin neon light runs round the tabs and WhatsApp; no sparkles anywhere",
   await expect(contact.locator(".top-tabs a.lp-neon")).toHaveCount(4);
   // Reduced motion: a steady neon outline and still spark lines.
   const still = await open("/", { viewport: { width: 1366, height: 768 }, reducedMotion: "reduce" });
-  expect(await still.evaluate(() => document.getAnimations().filter((a) => ["lpBeam", "lpRing"].includes(a.animationName)).length)).toBe(0);
+  expect(await still.evaluate(() => document.getAnimations().filter((a) => ["lpBeam", "lpBuzz", "lpSplash"].includes(a.animationName)).length)).toBe(0);
 });
 
 test("Benjamin's picture in a square black frame, next to his name", async ({ open }) => {
@@ -173,11 +211,12 @@ test("the poster style: wanted-poster paper and dark ink, pins, and wood behind"
   }
 });
 
-test("Diego's tip on the home page leads to the Write to Me form", async ({ open }) => {
+test("Diego's tip on the home page opens the Write to Me form", async ({ open }) => {
   const page = await open("/", { viewport: { width: 1366, height: 768 } });
   await page.locator(".gd-scene").waitFor();
   await page.locator(".gd-home").click();
   await page.getByRole("link", { name: "Go to the form" }).click();
+  await expect(page.getByRole("dialog", { name: "Write to me" })).toBeVisible();
   await expect(page.locator("#write-to-me")).toBeInViewport();
 });
 

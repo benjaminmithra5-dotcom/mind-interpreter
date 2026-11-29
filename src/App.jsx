@@ -1087,7 +1087,7 @@ function getContrastText(hex) {
   return luminance > 0.42 ? "#1B140D" : "#F3ECDD";
 }
 
-function WriteToMeForm({ style, id, submitStyle, poster = false }) {
+function WriteToMeForm({ style, id, submitStyle, poster = false, autoFocusName = false }) {
   const c = useColors();
   const [wtmName, setWtmName] = useState("");
   const [wtmEmail, setWtmEmail] = useState("");
@@ -1125,7 +1125,7 @@ function WriteToMeForm({ style, id, submitStyle, poster = false }) {
       <form id={id} className="lp-form" noValidate onSubmit={(e) => { e.preventDefault(); handleWtmSubmit(); }} aria-labelledby="lp-form-title">
         <p id="lp-form-title" className="lp-form-title">Write to Me</p>
         <div className="lp-form-row">
-          <label><span>Name <span className="req">*</span></span><input type="text" value={wtmName} onChange={(e) => setWtmName(e.target.value)} autoComplete="name" /></label>
+          <label><span>Name <span className="req">*</span></span><input type="text" value={wtmName} onChange={(e) => setWtmName(e.target.value)} autoComplete="name" autoFocus={autoFocusName} /></label>
           <label><span>Email id <span className="req">*</span></span><input type="email" value={wtmEmail} onChange={(e) => setWtmEmail(e.target.value)} autoComplete="email" /></label>
         </div>
         <label><span>Message <span className="req">*</span></span><textarea rows={2} value={wtmMessage} onChange={(e) => setWtmMessage(e.target.value)} /></label>
@@ -1172,8 +1172,8 @@ function WriteToMeForm({ style, id, submitStyle, poster = false }) {
 // the board and sized to fit the screen with no scrolling. Inside it: the
 // tabs, Benjamin's picture in a black frame and his name, a "Life Coach"
 // band, an old telephone with WhatsApp in place of its dial, the holiday
-// message, the Write to Me form, Mind Exercises and Brain Games, and the
-// footer (with Talk now). All sizes are in em, and the poster's font size
+// message, a Write to me button (it opens the form), Mind Exercises and
+// Brain Games, and the footer (with Talk now). All sizes are in em, and the poster's font size
 // is fitted to the window (see fitPoster). A thin neon light runs round
 // the tabs and WhatsApp so it's clear they can be clicked.
 // =================================================================
@@ -1248,12 +1248,25 @@ const HOME_CSS = `
   .lp-band .txt { font-family: ${font.display}; font-weight: 800; font-size: 1.32em; letter-spacing: 0.2em; text-transform: uppercase; }
   .lp-band .star { font-size: 0.95em; line-height: 1; }
 
-  /* The telephone: the spark lines flash like it's ringing; WhatsApp sits
+  /* The telephone: every 2.6 seconds it gives a gentle buzz (with the
+     WhatsApp button on it), and the lines splash out around it while it
+     does; the Real Conversations banner below stays still. WhatsApp sits
      where the dial was (50.1% across, 38.8% down, 24.6% of the width). */
   .lp-phone { position: relative; margin: 0; width: 100%; aspect-ratio: 760 / 532; }
-  .lp-phone img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .lp-phone-sparks { transform-origin: 50.1% 38.8%; animation: lpRing 1.8s ease-in-out infinite; }
-  @keyframes lpRing { 0%, 100% { opacity: 0.35; transform: scale(0.95); } 18% { opacity: 1; transform: scale(1.03); } 36% { opacity: 0.45; transform: scale(0.97); } 54% { opacity: 1; transform: scale(1.04); } 74% { opacity: 0.4; transform: scale(0.96); } }
+  .lp-phone img, .lp-phone-buzz { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .lp-phone-buzz { transform-origin: 50% 77%; animation: lpBuzz 2.6s ease-in-out infinite; }
+  .lp-phone-sparks { transform-origin: 50.1% 40%; animation: lpSplash 2.6s ease-out infinite; }
+  @keyframes lpBuzz {
+    0%, 36%, 100% { transform: rotate(0deg) translateX(0); }
+    4% { transform: rotate(-1.6deg) translateX(-0.06em); } 8% { transform: rotate(1.6deg) translateX(0.06em); }
+    12% { transform: rotate(-1.5deg) translateX(-0.06em); } 16% { transform: rotate(1.5deg) translateX(0.06em); }
+    20% { transform: rotate(-1.3deg) translateX(-0.05em); } 24% { transform: rotate(1.2deg) translateX(0.05em); }
+    28% { transform: rotate(-0.8deg) translateX(-0.03em); } 32% { transform: rotate(0.5deg) translateX(0.02em); }
+  }
+  @keyframes lpSplash {
+    0% { opacity: 0.12; transform: scale(0.9); } 6% { opacity: 1; transform: scale(0.98); }
+    30% { opacity: 0.95; transform: scale(1.07); } 44% { opacity: 0; transform: scale(1.13); } 100% { opacity: 0.12; transform: scale(0.9); }
+  }
   .lp-wa {
     position: absolute; left: 50.1%; top: 38.8%; width: 24.6%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; box-sizing: border-box;
     display: flex; align-items: center; justify-content: center; color: #FFFFFF; background: #25D366;
@@ -1267,12 +1280,9 @@ const HOME_CSS = `
   .lp-col { display: flex; flex-direction: column; gap: 0.55em; }
   .lp-col .lp-text { text-align: center; }
   .lp-dots { letter-spacing: 0.5em; font-weight: 700; line-height: 1; }
-  .lp-poster:not(.wide) .lp-middle { grid-template-columns: 15em minmax(0, 1fr); gap: 0.8em; }
-  .lp-poster:not(.wide) .lp-phone { order: -1; }
-  .lp-poster:not(.wide) .lp-closing { grid-column: 1 / -1; }
-  .lp-poster:not(.wide) .lp-closing .lp-dots { display: none; }
-  .lp-poster.wide .lp-actions { display: grid; grid-template-columns: 1.75fr 1fr; align-items: stretch; width: min(100%, 44em); }
-  .lp-poster.wide .lp-actions .lp-row { grid-template-columns: 1fr; align-content: center; }
+  .lp-poster:not(.wide) .lp-middle { grid-template-columns: minmax(0, 1fr); gap: 0.55em; justify-items: center; }
+  .lp-poster:not(.wide) .lp-phone { order: -1; width: 17em; }
+  .lp-poster:not(.wide) .lp-dots { display: none; }
   .lp-headrow { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.6em; width: 100%; }
   .lp-badge { width: 3.4em; height: 3.4em; color: ${INK}; }
   .lp-headline { font-family: ${font.poster}; font-weight: 400; text-transform: uppercase; line-height: 1.02; }
@@ -1286,7 +1296,7 @@ const HOME_CSS = `
   .lp-welcome { padding: 0.3em 1.2em; background: ${INK}; color: ${COLORS.onAccent}; font-family: ${font.display}; font-weight: 700; font-size: 1.12em; letter-spacing: 0.12em; text-transform: uppercase; }
   .lp-welcome b { font-family: ${font.body}; font-weight: 400; }
 
-  .lp-actions { display: flex; flex-direction: column; align-items: center; gap: 0.7em; width: min(100%, 28em); margin-top: 0.2em; }
+  .lp-actions { display: flex; flex-direction: column; align-items: center; gap: 0.7em; width: min(100%, 26em); margin-top: 0.2em; }
   .lp-form { width: 100%; box-sizing: border-box; padding: 0.6em 0.8em 0.7em; border: 2px solid ${INK}; box-shadow: inset 0 0 0 3px #EAD39E, inset 0 0 0 4px ${INK}; display: flex; flex-direction: column; gap: 0.45em; text-align: left; background: rgba(240, 220, 168, 0.55); }
   .lp-form-title { font-family: ${font.display}; font-weight: 800; font-size: 1.1em; letter-spacing: 0.14em; text-transform: uppercase; text-align: center; }
   .lp-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5em; }
@@ -1297,6 +1307,18 @@ const HOME_CSS = `
   .lp-form-note { font-size: 0.85em; line-height: 1.35; color: ${COLORS.good}; text-align: center; }
   .lp-form-note.err { color: ${COLORS.bad}; }
   .lp-submit { width: 100%; padding: 0.55em; }
+  .lp-write { width: 100%; font-size: 1.2em; padding: 0.7em; }
+  .lp-dialog { border: 0; padding: 0; background: transparent; width: min(92vw, 460px); max-width: none; overflow: visible; color: ${INK}; }
+  .lp-dialog::backdrop { background: rgba(20, 12, 6, 0.62); }
+  .lp-dialog-card { position: relative; box-sizing: border-box; font-size: 16px; padding: 2.4em 1.2em 1.2em; ${PAPER_BG} box-shadow: 0 18px 40px rgba(10, 6, 2, 0.6); }
+  .lp-dialog .lp-form { background: transparent; }
+  .lp-dialog .lp-form textarea { min-height: 6em; }
+  .lp-dialog-close {
+    position: absolute; top: 0.25em; right: 0.35em; width: 1.8em; height: 1.8em; border: 0; background: transparent; cursor: pointer;
+    font-family: ${font.display}; font-size: 1.4em; line-height: 1; color: ${INK};
+  }
+  .lp-dialog-close:focus-visible { outline: 2px solid ${INK}; outline-offset: 2px; }
+  @media (max-width: 420px) { .lp-dialog .lp-form-row { grid-template-columns: 1fr; } }
   .lp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7em; width: 100%; }
   .lp-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.6em; box-sizing: border-box; text-decoration: none; cursor: pointer;
@@ -1315,7 +1337,7 @@ const HOME_CSS = `
   .lp-tab:focus-visible, .lp-btn:focus-visible, .lp-wa:focus-visible, .lp-footer a:focus-visible { outline: 2px solid ${INK}; outline-offset: 3px; }
 
   @media (prefers-reduced-motion: reduce) {
-    .lp-phone-sparks { animation: none; opacity: 1; transform: none; }
+    .lp-phone-sparks, .lp-phone-buzz { animation: none; opacity: 1; transform: none; }
     .lp-wa, .lp-tab, .lp-btn { transition: none; }
   }
 `;
@@ -1372,6 +1394,29 @@ function fitPoster(el) {
 
 function HomeScreen() {
   const posterRef = useRef(null);
+  // The Write to me form opens in a dialog: from the button, or from a
+  // "#write-to-me" link (Diego's tip uses one).
+  const dialogRef = useRef(null);
+  const openForm = () => {
+    const d = dialogRef.current;
+    if (!d || d.open) return;
+    if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+    d.querySelector("input")?.focus();
+  };
+  const closeForm = () => {
+    const d = dialogRef.current;
+    if (d?.close) d.close(); else d?.removeAttribute("open");
+  };
+  const onFormClosed = () => {
+    if (window.location.hash === "#write-to-me") window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+  };
+  useEffect(() => {
+    const check = () => { if (window.location.hash === "#write-to-me") openForm(); };
+    check();
+    window.addEventListener("hashchange", check);
+    window.addEventListener("popstate", check);
+    return () => { window.removeEventListener("hashchange", check); window.removeEventListener("popstate", check); };
+  }, []);
   useLayoutEffect(() => {
     const fit = () => fitPoster(posterRef.current);
     fit();
@@ -1418,10 +1463,13 @@ function HomeScreen() {
           </div>
           <figure className="lp-phone" data-testid="home-telephone">
             <img className="lp-phone-sparks" src="/telephone-sparks.webp" alt="" aria-hidden="true" width="760" height="532" />
-            <img className="lp-phone-art" src="/telephone.webp" alt="An old telephone above a banner that reads Real Conversations" width="760" height="532" />
-            <a className="lp-wa lp-neon" href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(HOME_WHATSAPP_MESSAGE)}`} target="_blank" rel="noopener noreferrer" aria-label="Chat with Benjamin on WhatsApp" data-testid="home-whatsapp">
-              <WhatsAppIcon />
-            </a>
+            <div className="lp-phone-buzz" data-testid="home-telephone-buzz">
+              <img src="/telephone.webp" alt="An old telephone" width="760" height="532" />
+              <a className="lp-wa lp-neon" href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(HOME_WHATSAPP_MESSAGE)}`} target="_blank" rel="noopener noreferrer" aria-label="Chat with Benjamin on WhatsApp" data-testid="home-whatsapp">
+                <WhatsAppIcon />
+              </a>
+            </div>
+            <img className="lp-phone-banner" src="/telephone-banner.webp" alt="Real Conversations" width="760" height="532" />
           </figure>
 
           <div className="lp-col lp-closing">
@@ -1433,7 +1481,9 @@ function HomeScreen() {
         <p className="lp-welcome">You're welcome here. <b aria-label="heart">♥</b></p>
 
         <div className="lp-actions">
-          <WriteToMeForm id="write-to-me" poster />
+          <button type="button" className="lp-btn lp-btn-solid lp-write" onClick={openForm} aria-haspopup="dialog" data-testid="home-write-to-me">
+            <span className="lp-star" aria-hidden="true">★</span>Write to me<span className="lp-star" aria-hidden="true">★</span>
+          </button>
           <div className="lp-row">
             <Link to={VIEW_PATH.exercises} className="lp-btn" data-testid="home-mind-exercises">Mind Exercises</Link>
             <Link to={VIEW_PATH.games} className="lp-btn" data-testid="home-brain-games">Brain Games</Link>
@@ -1449,6 +1499,13 @@ function HomeScreen() {
         </footer>
         <LpFrameLine bottom />
       </section>
+
+      <dialog ref={dialogRef} className="lp-dialog" aria-label="Write to me" onClose={onFormClosed} onClick={(e) => { if (e.target === dialogRef.current) closeForm(); }} data-testid="write-to-me-dialog">
+        <div className="lp-dialog-card">
+          <button type="button" className="lp-dialog-close" onClick={closeForm} aria-label="Close">×</button>
+          <WriteToMeForm id="write-to-me" poster autoFocusName />
+        </div>
+      </dialog>
     </div>
   );
 }
@@ -4219,6 +4276,12 @@ function GuideDog({ view }) {
     const el = document.getElementById("write-to-me");
     if (!el) return;
     e.preventDefault();
+    // On the home page the form lives in a dialog: the "#write-to-me" link opens it.
+    if (el.closest("dialog")) {
+      setOpen(false);
+      window.location.hash = "write-to-me";
+      return;
+    }
     el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
     setOpen(false);
   };
