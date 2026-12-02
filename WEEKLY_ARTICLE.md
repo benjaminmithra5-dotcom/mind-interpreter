@@ -8,7 +8,17 @@ every Monday, Wednesday and Friday.
 companionship and everyday support for older men and women, written for
 older adults themselves or for the families who care about them. Never
 write about any other subject (no general work stress, dating or
-self-help topics), even if an older article on the site did. Follow every step below in order, without asking
+self-help topics), even if an older article on the site did.
+
+**The feeling of every article: hope, joy, kindness and love.** Choose
+empathetic, gentle topics that leave an older reader (or their family)
+feeling warmer and more hopeful: friendship and companionship in later
+life, small joys, kindness given and received, love between generations,
+staying curious, finding meaning and connection. Even when a topic starts
+from something hard (loneliness, a change, a worry), the article should
+lift the reader and end on hope, never on fear or loss.
+
+Follow every step below in order, without asking
 questions; whoever started you may not be watching. If a step fails and
 you cannot fix it, stop and say exactly what failed.
 
@@ -348,8 +358,17 @@ Do this after step 9 and before step 10. It applies to every article.
    - **Safety**: which safety sentences are included and why.
    - "Merge this pull request to publish the article."
 
-   With the GitHub CLI: `gh pr create --base main --head claude/article-YYYY-MM-DD --title "New article: <title>" --body "<body>"`.
-   In a cloud session without it, use the GitHub tools you have.
+   Open it with the GitHub REST API through `gh api` (the `gh pr`
+   commands and the old GitHub tools don't work in a cloud session):
+
+   ```
+   gh api repos/benjaminmithra5-dotcom/mind-interpreter/pulls \
+     -f base=main -f head=claude/article-YYYY-MM-DD \
+     -f title="New article: <title>" -F body=@<file with the body>
+   ```
+
+   If that fails, say exactly what failed; the pushed branch stays, so
+   Benjamin can open the pull request himself.
 5. **Do not merge it.** Benjamin reviews and merges it. Finish by
    printing the pull request link.
 
