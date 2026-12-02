@@ -238,3 +238,20 @@ private conversation at /consultation.
 - Nightly closing-up round in a fixed order (lock, stove, window, hallway glance, light off) to give the mind a finished list.
 - A hard Sunday in week three doesn't mean the plan failed.
 - Closing image: a single fork in the drying rack.
+
+## 2026-12-02 · appointments-with-elderly-mother
+
+- Ask about the day, not the appointment: "Can I be your driver?" instead of "Do you want me to come in?"
+- Give her a reason that is yours: "I'd feel better knowing you didn't have to find parking."
+- If she refuses, accept once, then offer to drive and wait in the car.
+- Offer three jobs (driver, note-taker, quiet second pair of ears) and let her pick.
+- Ask "Is there anything you'd rather I not hear?" and agree a cue in advance: "I'm going to check on the car."
+- Arrive twenty minutes early; she checks in herself and keeps the clipboard.
+- She writes her own top three things on an index card in her handwriting; you don't add to it.
+- Ask permission before mentioning your own worry in the room.
+- Sit slightly behind and to the side; wait a slow count of five before filling silences.
+- Speak to her, not about her; ask "May I add something?"
+- Note-taking: ask "Shall I jot this down?", put her name on the page, have her read it back in the hallway.
+- Wait to debrief until seated somewhere with food; end the day with a small treat (bakery, window booth, garden center).
+- Ask "What do you want to remember from that?" and let her decide where the notes live.
+- Closing image: you someday in the passenger seat, holding your purse or keys in both hands.
