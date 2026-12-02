@@ -71,7 +71,7 @@ test("Leave ends the call and goes back", async ({ open, gas }) => {
 test("in-site links (nav menu, footer, the ← button) ask first while a call is live", async ({ open, gas }) => {
   const { host, guest } = await startCall(open, gas);
   await guest.getByRole("button", { name: "Menu" }).click();
-  await guest.getByRole("link", { name: "Brain Games" }).click();
+  await guest.getByRole("link", { name: "Mind Exercises" }).click();
   await expect(dialog(guest)).toBeVisible();
   await guest.getByTestId("stay-in-call").click();
   await expect(guest).toHaveURL(/\/call\?room=/);

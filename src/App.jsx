@@ -740,12 +740,12 @@ const CHRISTMAS_CSS = `
   .xmas-ground svg { display: block; width: 100%; height: 18px; }
   .xmas-ground-fill { height: env(safe-area-inset-bottom, 0px); background: #FFFFFF; }
   .xmas-snowman {
-    position: fixed; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); z-index: 30; pointer-events: none;
+    position: fixed; left: 202px; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); z-index: 30; pointer-events: none;
     width: 64px; height: 94px; display: block; overflow: visible;
   }
   .xmas-snowman-arm { transform-box: view-box; transform-origin: 44px 42px; animation: xmasWave 3.2s ease-in-out infinite alternate; }
   @keyframes xmasWave { from { transform: rotate(-6deg); } to { transform: rotate(8deg); } }
-  @media (max-width: 600px) { .xmas-snowman { width: 52px; height: 76px; } }
+  @media (max-width: 600px) { .xmas-snowman { width: 52px; height: 76px; left: 162px; } }
   /* Santa and two reindeer, small, flying a slow loop around the screen:
      left to right across the top, down the right side out of view, right
      to left lower down, and back up the left side out of view. */
@@ -882,13 +882,13 @@ function SantaInTheSky() {
   );
 }
 
-// A snowman in the bottom-right corner. He waves now and then.
+// A snowman on the left, next to the presents by Diego's tree. He waves now and then.
 function Snowman() {
   const line = { stroke: GD_INK, strokeWidth: 2, strokeLinejoin: "round", strokeLinecap: "round", vectorEffect: "non-scaling-stroke" };
   return (
     <svg
       className="xmas-snowman" viewBox="0 -6 64 94" aria-hidden="true" focusable="false" data-testid="snowman"
-      style={{ right: "calc(20px + env(safe-area-inset-right, 0px))" }}
+      data-place="left"
     >
       {/* Arms (the right one waves). */}
       <path fill="none" stroke="#6B4226" strokeWidth="2.2" strokeLinecap="round" d="M21 42 L6 33 M11 36 L7 29 M11 36 L3 37" />
@@ -1208,7 +1208,7 @@ const HOME_CSS = `
   .lp-header { display: flex; align-items: center; justify-content: center; gap: 1em; }
   .lp-photo {
     width: 5.6em; height: 5.6em; object-fit: cover; display: block; box-sizing: border-box; flex-shrink: 0;
-    border: 0.3em solid #120C0A; outline: 0.1em solid #120C0A; outline-offset: 0.17em; filter: sepia(0.2) contrast(1.06);
+    border: 0.3em solid #120C0A; outline: 0.1em solid #120C0A; outline-offset: 0.17em;
   }
   .lp-name { font-family: ${font.poster}; font-weight: 700; font-size: 2.75em; line-height: 1.02; letter-spacing: 0.02em; text-align: left; color: ${XM.ivory}; }
   .lp-name span { display: block; }
@@ -1226,6 +1226,9 @@ const HOME_CSS = `
      where the dial was (50.1% across, 38.8% down, 24.6% of the width). */
   .lp-phone { position: relative; margin: 0; width: 100%; aspect-ratio: 760 / 532; }
   .lp-phone img, .lp-phone-buzz { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  /* Only the WhatsApp button takes taps (the banner picture lies on top of it). */
+  .lp-phone img, .lp-phone-buzz { pointer-events: none; }
+  .lp-wa { pointer-events: auto; z-index: 2; }
   .lp-phone-buzz { transform-origin: 50% 77%; animation: lpBuzz 2.6s ease-in-out infinite; }
   .lp-phone-sparks { transform-origin: 50.1% 40%; animation: lpSplash 2.6s ease-out infinite; }
   @keyframes lpBuzz {
@@ -1314,6 +1317,14 @@ const HOME_CSS = `
   .lp-dialog-close:focus-visible { outline: 2px solid ${XM.green}; outline-offset: 2px; }
   @media (max-width: 420px) { .lp-dialog .lp-form-row { grid-template-columns: 1fr; } }
 
+  /* A thin black outline round the lettering and the pictures. */
+  .lp-name, .lp-headline, .lp-band, .lp-text, .lp-free, .lp-welcome, .lp-tab, .lp-btn, .lp-footer, .lp-dots {
+    -webkit-text-stroke: 0.09em #000; paint-order: stroke fill;
+  }
+  .lp-text, .lp-free span, .lp-footer { -webkit-text-stroke-width: 0.06em; }
+  .lp-phone img, .lp-xmas img {
+    filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000);
+  }
   @media (prefers-reduced-motion: reduce) {
     .lp-phone-sparks, .lp-phone-buzz { animation: none; opacity: 1; transform: none; }
     .lp-wa, .lp-tab, .lp-btn { transition: none; }
@@ -1347,7 +1358,7 @@ function fitPoster(el) {
   el.style.width = `${Math.round(width)}px`;
   el.classList.toggle("wide", width >= 720);
   const side = (vw - width) / 2;
-  const bottom = side >= 175 ? 30 : vw <= 600 ? 86 : 112;
+  const bottom = side >= 272 ? 30 : vw <= 600 ? 86 : 112;
   const room = vh - POSTER_TOP - bottom - 2;
   let lo = 8, hi = 24;
   for (let i = 0; i < 12; i++) {
@@ -2754,6 +2765,11 @@ function ExercisesMenu({ onSelect }) {
             <span className="exercise-card-desc" style={styles(c).exerciseMenuCardDesc}>{t.description}</span>
           </Link>
         ))}
+        {/* Brain Games lives here now, rather than as a tab of its own. */}
+        <Link to={VIEW_PATH.games} className="nav-btn" style={styles(c).exerciseMenuCard} data-testid="exercises-brain-games">
+          <span className="exercise-card-title" style={styles(c).exerciseMenuCardTitle}>Brain Games</span>
+          <span className="exercise-card-desc" style={styles(c).exerciseMenuCardDesc}>Chess and memory games (Recall, N Back, Card, Word and Number Memory) for concentration, recall and reasoning.</span>
+        </Link>
       </div>
     </div>
   );
@@ -4194,6 +4210,61 @@ function PawIcon() {
 
 const gdScale = () => (window.innerWidth <= 600 ? 0.8 : 1);
 
+// =================================================================
+// Floating WhatsApp button (bottom right). Like Diego, it only appears
+// in a real browser after load, so it stays out of the prerendered HTML.
+// It sits in the bottom-right corner on every page.
+// =================================================================
+const WHATSAPP_FLOAT_MESSAGE = "Hi Benjamin, I found your website and I'd like to talk.";
+
+const WHATSAPP_FLOAT_CSS = `
+  .wa-float {
+    position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 30;
+    width: 56px; height: 56px; border-radius: 50%; background: #25D366; color: #FFFFFF;
+    display: flex; align-items: center; justify-content: center; text-decoration: none;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35); transition: transform 0.2s ease, box-shadow 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wa-float svg { width: 30px; height: 30px; }
+  .wa-float:hover, .wa-float:active { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,0,0,0.4); }
+  .wa-float:focus { outline: none; }
+  .wa-float:focus-visible { outline: 2px solid ${COLORS.accent}; outline-offset: 3px; }
+  @media (max-width: 600px) {
+    .wa-float { width: 52px; height: 52px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+    .wa-float svg { width: 28px; height: 28px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wa-float { transition: none; }
+    .wa-float:hover, .wa-float:active { transform: none; }
+  }
+`;
+
+function WhatsAppFloat() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (navigator.webdriver) return;
+    const show = () => setReady(true);
+    if (document.readyState === "complete") { show(); return; }
+    window.addEventListener("load", show);
+    return () => window.removeEventListener("load", show);
+  }, []);
+  if (!ready) return null;
+  return (
+    <>
+      <style>{WHATSAPP_FLOAT_CSS}</style>
+      <a
+        className="wa-float"
+        href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_FLOAT_MESSAGE)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with Benjamin on WhatsApp"
+      >
+        <WhatsAppIcon />
+      </a>
+    </>
+  );
+}
+
 function GuideDog({ view }) {
   const location = useLocation();
   const [ready, setReady] = useState(false);
@@ -4698,7 +4769,6 @@ const TOP_TABS = [
   { key: "home", label: "Home" },
   { key: "articles", label: "Articles" },
   { key: "exercises", label: "Mind Exercises" },
-  { key: "games", label: "Brain Games" },
   { key: "contactpop", label: "Contact", pop: true },
 ];
 
@@ -5244,6 +5314,7 @@ export default function App() {
         {CHRISTMAS_THEME && <SantaInTheSky />}
         <GuideDog view={view} />
         {CHRISTMAS_THEME && <Snowman />}
+        <WhatsAppFloat />
       </div>
     </ThemeContext.Provider>
   );
