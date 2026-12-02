@@ -6,7 +6,7 @@ import { test, expect } from "./helpers.js";
 // with WhatsApp in place of its dial, the holiday message, a Write to me
 // button (it opens the form), Mind Exercises and Brain Games, and the
 // footer (with Talk now).
-const TABS = ["Home", "Articles", "Mind Exercises", "Brain Games", "Contact"];
+const TABS = ["Home", "Articles", "Mind Exercises", "Contact"];
 const FITS = [[1280, 720], [1366, 768], [1440, 900], [1920, 1080], [1024, 768], [768, 1024], [390, 844], [360, 740]];
 // Wait for the web fonts: the poster refits itself once they arrive.
 const settle = async (page) => { await page.waitForLoadState("networkidle"); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(300); };
@@ -81,7 +81,7 @@ test("the tabs: Home, Articles, Mind Exercises, Brain Games and Contact", async 
   const sub = await open("/faq", { viewport: { width: 1280, height: 800 } });
   await sub.getByRole("button", { name: "Menu" }).click();
   const items = (await sub.locator('[style*="position: absolute"] a.nav-btn').allInnerTexts()).map((x) => x.trim().toLowerCase());
-  expect(items).toEqual(["home", "articles", "mind exercises", "brain games", "privacy", "terms", "disclaimer"]);
+  expect(items).toEqual(["home", "articles", "mind exercises", "privacy", "terms", "disclaimer"]);
   // The menu shows the WhatsApp number and the email directly.
   await expect(sub.getByTestId("contact-whatsapp")).toHaveText("+44 7440573315");
   await expect(sub.getByTestId("contact-email")).toHaveText("benjamin@benjaminmithra.com");
@@ -131,10 +131,49 @@ test("the telephone sits in the middle, with WhatsApp in place of the dial and R
   // The phone is in the middle of the poster.
   const poster = await page.getByTestId("poster").boundingBox();
   expect(Math.abs(p.x + p.width / 2 - (poster.x + poster.width / 2))).toBeLessThan(4);
-  // No floating WhatsApp button on any page.
-  for (const path of ["/", "/faq", "/games", "/consultation"]) {
+  // A tap on WhatsApp reaches the link (the pictures over it let taps through), on a laptop and a phone.
+  for (const [w, h] of [[1366, 768], [390, 844]]) {
+    const pg = await open("/", { viewport: { width: w, height: h } });
+    await settle(pg);
+    const b = await pg.getByTestId("home-whatsapp").boundingBox();
+    expect(await pg.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest("[data-testid=home-whatsapp]"), [b.x + b.width / 2, b.y + b.height / 2]), `${w}px`).toBe(true);
+  }
+});
+
+test("a WhatsApp button sits in the bottom-right corner on every page", async ({ open }) => {
+  for (const path of ["/", "/faq", "/games", "/consultation", "/exercises"]) {
     const pg = await open(path, { viewport: { width: 1280, height: 800 } });
-    await expect(pg.locator(".wa-float"), path).toHaveCount(0);
+    await pg.waitForLoadState("load");
+    const fl = pg.locator(".wa-float");
+    await expect(fl, path).toHaveCount(1);
+    await expect(fl).toHaveAttribute("href", /^https:\/\/wa\.me\/447440573315\?text=/);
+    const b = await fl.boundingBox();
+    expect(Math.round(1280 - (b.x + b.width)), path).toBe(20);
+    expect(Math.round(800 - (b.y + b.height)), path).toBe(20);
+  }
+});
+
+test("Brain Games is inside Mind Exercises, not a tab of its own", async ({ open }) => {
+  const page = await open("/exercises", { viewport: { width: 1280, height: 900 } });
+  const card = page.getByTestId("exercises-brain-games");
+  await expect(card).toContainText("Brain Games");
+  await card.click();
+  await expect(page).toHaveURL(/\/games$/);
+  await expect(page.getByRole("link", { name: /Chess/i }).first()).toBeVisible();
+});
+
+test("the new colour photo, and a thin black outline on the lettering and pictures", async ({ open }) => {
+  const page = await open("/", { viewport: { width: 1366, height: 768 } });
+  await settle(page);
+  const photo = page.getByTestId("home-photo");
+  await expect(photo).toHaveAttribute("src", "/benjamin-mithra.jpg");
+  expect(await photo.evaluate((el) => getComputedStyle(el).filter)).toBe("none");
+  expect(await photo.evaluate((el) => el.naturalWidth)).toBe(600);
+  for (const sel of ["#hm-title", ".lp-headline", ".lp-text", ".lp-band", ".lp-btn"]) {
+    expect(await page.locator(sel).first().evaluate((el) => [getComputedStyle(el).webkitTextStrokeColor, getComputedStyle(el).paintOrder]), sel).toEqual(["rgb(0, 0, 0)", "stroke"]); // "stroke" = stroke under the fill
+  }
+  for (const sel of [".lp-phone img", ".lp-xmas img"]) {
+    expect(await page.locator(sel).first().evaluate((el) => getComputedStyle(el).filter), sel).toContain("drop-shadow(rgb(0, 0, 0) 1px 0px 0px)");
   }
 });
 
@@ -142,13 +181,13 @@ test("a thin neon light runs round the tabs and WhatsApp; no sparkles anywhere",
   const page = await open("/", { viewport: { width: 1366, height: 768 } });
   await settle(page);
   const poster = page.getByTestId("poster");
-  await expect(poster.locator(".lp-tab.lp-neon")).toHaveCount(5);
+  await expect(poster.locator(".lp-tab.lp-neon")).toHaveCount(4);
   await expect(page.getByTestId("home-whatsapp")).toHaveClass(/lp-neon/);
   await expect(page.locator(".lp-sparkle")).toHaveCount(0);
   const props = await keyframeProps(page);
   expect(props.lpBeam).toEqual(["--lp-beam"]);
   for (const gone of ["lpGlow", "lpTwinkle", "lpHalo"]) expect(props[gone]).toBeUndefined();
-  expect(await page.evaluate(() => document.getAnimations().filter((a) => a.animationName === "lpBeam").length)).toBe(6);
+  expect(await page.evaluate(() => document.getAnimations().filter((a) => a.animationName === "lpBeam").length)).toBe(5);
   // The neon is a thin ring: the tab keeps its size and place.
   const tab = poster.getByRole("link", { name: "Articles", exact: true });
   const b1 = await tab.boundingBox();
@@ -156,7 +195,7 @@ test("a thin neon light runs round the tabs and WhatsApp; no sparkles anywhere",
   expect(await tab.boundingBox()).toEqual(b1);
   // The other pages' tabs have it too.
   const contact = await open("/consultation", { viewport: { width: 1280, height: 800 } });
-  await expect(contact.locator(".top-tabs .lp-neon")).toHaveCount(5);
+  await expect(contact.locator(".top-tabs .lp-neon")).toHaveCount(4);
   // Reduced motion: a steady neon outline and still spark lines.
   const still = await open("/", { viewport: { width: 1366, height: 768 }, reducedMotion: "reduce" });
   expect(await still.evaluate(() => document.getAnimations().filter((a) => ["lpBeam", "lpBuzz", "lpSplash"].includes(a.animationName)).length)).toBe(0);
