@@ -1,4 +1,4 @@
-import { Fragment, useState, useEffect, useLayoutEffect, useRef, useMemo, createContext, useContext } from "react";
+import { Fragment, useState, useEffect, useLayoutEffect, useRef, useMemo, useId, createContext, useContext } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import * as Tone from "tone";
 import { marked } from "marked";
@@ -14,30 +14,31 @@ import { HostPage } from "./call/HostPage.jsx";
 // color change is a one-line edit. (Game boards and pieces, the
 // breathing colors and the emotion chips keep their own colors.)
 const COLORS = {
-  // An old Texas "wanted" poster: dark red-brown ink on tan, aged paper.
-  bg: "#E2C48E",            // page background (aged paper)
-  secondary: "#D9BA85",     // deep sections: tip bubble, bands, inset boxes
-  surface: "#EAD39E",       // cards and panels (the poster paper)
-  panel: "#EAD39E",
-  panelHover: "#E2C690",    // lighter panel or hover
-  playfield: "#F0DCA8",     // inset areas: inputs, canvases, game fields
-  ink: "#472317",           // text: dark red-brown ink, never faded
-  muted: "#4F2A1C",         // captions, secondary text (still dark)
-  faint: "#5C3524",
-  good: "#3E5C2A",          // "correct answer" feedback in games (inky green)
-  bad: "#8E2E1F",           // errors (inky red)
-  accent: "#472317",        // ink: buttons, links, headings, icons
-  accentHover: "#5A2E1F",
-  accentPressed: "#33180F",
-  onAccent: "#F0DCA0",      // paper-coloured text on ink
-  line: withAlpha("#472317", 0.4),        // borders and dividers
-  strongLine: withAlpha("#472317", 0.65), // button outlines
-  fieldBorder: withAlpha("#472317", 0.7), // form fields and game tiles
-  edge: withAlpha("#472317", 0.5),        // edges of cards and emotion chips
-  shadow: withAlpha("#472317", 0.18),     // soft shadows
-  overlay: withAlpha("#E2C48E", 0.86),
-  cardBg: "#EED8A4",
-  cardBorder: withAlpha("#472317", 0.4),
+  // Christmas: the page is Christmas red (#BA0523); panels are cream, with
+  // dark-green ink and dark-red accents (the Christmas palette).
+  bg: "#BA0523",            // page background (Christmas red)
+  secondary: "#F1E4D4",     // deep sections: tip bubble, bands, inset boxes
+  surface: "#F8F0E6",       // cards and panels (cream)
+  panel: "#F8F0E6",
+  panelHover: "#F1E6D8",    // lighter panel or hover
+  playfield: "#FFFBF5",     // inset areas: inputs, canvases, game fields
+  ink: "#1D2A1D",           // text: very dark green
+  muted: "#38432F",         // captions, secondary text
+  faint: "#4A5340",
+  good: "#325632",          // "correct answer" feedback in games
+  bad: "#8B181D",           // errors
+  accent: "#1D351D",        // dark green: buttons, links, headings, icons
+  accentHover: "#325632",
+  accentPressed: "#142614",
+  onAccent: "#F8F0E6",      // cream text on green
+  line: withAlpha("#1D351D", 0.28),       // borders and dividers
+  strongLine: withAlpha("#1D351D", 0.55), // button outlines
+  fieldBorder: withAlpha("#1D351D", 0.6), // form fields and game tiles
+  edge: withAlpha("#1D351D", 0.4),        // edges of cards and emotion chips
+  shadow: withAlpha("#4A0A0D", 0.25),     // soft shadows
+  overlay: withAlpha("#F8F0E6", 0.86),
+  cardBg: "#FFFBF5",
+  cardBorder: withAlpha("#1D351D", 0.28),
 };
 // "#0E5A5F", 0.28 -> "rgba(14,90,95,0.28)"
 function withAlpha(hex, a) {
@@ -49,17 +50,17 @@ function useColors() {
   return useContext(ThemeContext);
 }
 
-// Victorian type: Rokkitt (a slab serif) for labels and buttons, Ultra (a
-// heavy Clarendon-style wood type) for big poster headlines, Old Standard
-// TT (a 19th-century book face) for text, Courier Prime for numbers.
+// Type: Cinzel Decorative (a free look-alike of the swashy, high-contrast
+// "Christmas Amour" capitals) for the big headings, Cinzel for labels and
+// buttons, Cormorant Garamond for text, Courier Prime for numbers.
 const font = {
-  display: `'Rokkitt', 'Rockwell', Georgia, serif`,
-  poster: `'Ultra', 'Rockwell Extra Bold', 'Rockwell', Georgia, serif`,
-  body: `'Old Standard TT', Georgia, serif`,
+  display: `'Cinzel', Georgia, serif`,
+  poster: `'Cinzel Decorative', 'Cinzel', Georgia, serif`,
+  body: `'Cormorant Garamond', Georgia, serif`,
   mono: `'Courier Prime', 'Courier New', monospace`,
-  bio: `'Old Standard TT', Georgia, serif`,
+  bio: `'Cormorant Garamond', Georgia, serif`,
 };
-const FONT_URL = "https://fonts.googleapis.com/css2?family=Rokkitt:wght@400;500;600;700;800&family=Ultra&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Courier+Prime:wght@400;700&display=swap";
+const FONT_URL = "https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Courier+Prime:wght@400;700&display=swap";
 const FONT_IMPORT = `@import url('${FONT_URL}');`;
 
 // =================================================================
@@ -681,50 +682,13 @@ const GAME_COMPONENTS = { numbers: NumbersMemory, verbal: VerbalMemory, kims: Ki
 // tone for depth, and nothing else — no glow, no gradients, no
 // motion competing with the content.
 // =================================================================
-// The wooden board behind the posters, after the reference photo:
-// weathered vertical planks in tan, charcoal and warm brown, with grain,
-// dark seams, a joint, knots and nail holes. One tile, repeated.
-const WOOD_TILE_SVG = [
-  "<svg xmlns='http://www.w3.org/2000/svg' width='1000' height='1000'>",
-  "<defs><filter id='grain' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.22 0.0045' numOctaves='4' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.14  0 0 0 0 0.09  0 0 0 0 0.05  0 0 0 1.6 -0.55'/></filter>",
-  "<filter id='fine' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.9 0.05' numOctaves='2' seed='9' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.07  0 0 0 0 0.05  0 0 0 0.9 -0.35'/></filter>",
-  "<filter id='soft'><feGaussianBlur stdDeviation='26'/></filter>",
-  "<radialGradient id='knot'><stop offset='0' stop-color='#1b1612'/><stop offset='0.45' stop-color='#3a2c22'/><stop offset='1' stop-color='#3a2c22' stop-opacity='0'/></radialGradient></defs>",
-  // Planks.
-  "<rect x='0' y='0' width='44' height='1000' fill='#8F735F'/>",
-  "<rect x='44' y='0' width='238' height='1000' fill='#C29A74'/>",
-  "<rect x='282' y='0' width='212' height='1000' fill='#4E4A47'/>",
-  "<rect x='494' y='0' width='252' height='1000' fill='#AE8F76'/>",
-  "<rect x='746' y='0' width='254' height='1000' fill='#6E4F43'/>",
-  // Weathered dark patches.
-  "<g filter='url(#soft)' fill='#3E3029' opacity='0.55'><ellipse cx='110' cy='640' rx='70' ry='160'/><ellipse cx='620' cy='640' rx='90' ry='190'/><ellipse cx='560' cy='140' rx='60' ry='120'/><ellipse cx='860' cy='760' rx='90' ry='220'/><ellipse cx='380' cy='420' rx='80' ry='260'/></g>",
-  "<g filter='url(#soft)' fill='#D8B48E' opacity='0.45'><ellipse cx='170' cy='300' rx='70' ry='200'/><ellipse cx='640' cy='420' rx='70' ry='160'/><ellipse cx='400' cy='760' rx='60' ry='150'/></g>",
-  // Grain.
-  "<rect width='1000' height='1000' filter='url(#grain)'/>",
-  "<rect width='1000' height='1000' filter='url(#fine)'/>",
-  // Seams between planks, with a faint lit edge, and one joint.
-  "<g fill='#241C17'><rect x='42' y='0' width='4' height='1000'/><rect x='279' y='0' width='5' height='1000'/><rect x='491' y='0' width='5' height='1000'/><rect x='743' y='0' width='5' height='1000'/><rect x='997' y='0' width='3' height='1000'/><rect x='284' y='566' width='210' height='3'/></g>",
-  "<g fill='#F2D9B8' opacity='0.14'><rect x='46' y='0' width='1' height='1000'/><rect x='284' y='0' width='1' height='1000'/><rect x='496' y='0' width='1' height='1000'/><rect x='748' y='0' width='1' height='1000'/></g>",
-  // Knots and nail holes.
-  "<ellipse cx='232' cy='498' rx='12' ry='16' fill='url(#knot)'/><ellipse cx='120' cy='890' rx='22' ry='18' fill='url(#knot)'/><ellipse cx='700' cy='22' rx='26' ry='18' fill='url(#knot)'/><ellipse cx='880' cy='292' rx='10' ry='8' fill='url(#knot)'/>",
-  "<g fill='#16120F'><circle cx='82' cy='74' r='4'/><circle cx='206' cy='40' r='3.5'/><circle cx='420' cy='142' r='3'/><circle cx='512' cy='376' r='3.5'/><circle cx='542' cy='626' r='3'/><circle cx='517' cy='838' r='3'/><circle cx='800' cy='436' r='3'/><circle cx='706' cy='812' r='4'/></g>",
-  "</svg>",
-].join("");
-const WOOD_GRAIN = `url("data:image/svg+xml;utf8,${encodeURIComponent(WOOD_TILE_SVG)}")`;
-
-// The poster paper: fine grain, soft mottling, a lighter middle and
-// darker, browner edges (from the wanted-poster mockup).
-const PAPER_GRAIN = `url("data:image/svg+xml;utf8,${encodeURIComponent(
-  "<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.42  0 0 0 0 0.26  0 0 0 0 0.11  0 0 0 0.55 -0.1'/></filter><rect width='100%' height='100%' filter='url(#g)'/></svg>"
+// The Christmas-red background's faint woven texture (like the red sample).
+const RED_WEAVE = `url("data:image/svg+xml;utf8,${encodeURIComponent(
+  "<svg xmlns='http://www.w3.org/2000/svg' width='420' height='420'><filter id='w'><feTurbulence type='fractalNoise' baseFrequency='0.9 0.35' numOctaves='2' seed='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0  0 0 0 0 0.05  0 0 0 0.35 -0.05'/></filter><rect width='100%' height='100%' filter='url(#w)'/></svg>"
 )}")`;
-const PAPER_MOTTLE = `url("data:image/svg+xml;utf8,${encodeURIComponent(
-  "<svg xmlns='http://www.w3.org/2000/svg' width='700' height='700'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='0.011' numOctaves='4' seed='11' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.36  0 0 0 0 0.16  0 0 0 0.9 -0.32'/></filter><rect width='100%' height='100%' filter='url(#m)'/></svg>"
-)}")`;
-const PAPER_BG = `background-color: #EAD39E; background-image: ${PAPER_GRAIN}, ${PAPER_MOTTLE}, radial-gradient(ellipse at 50% 42%, rgba(248, 230, 175, 0.75) 0%, rgba(240, 220, 160, 0) 48%, rgba(170, 118, 62, 0.42) 100%); background-size: 320px 320px, 700px 700px, 100% 100%;`;
 
-// The wooden board behind every page. Also holds the "lp-ink" filter that
-// gives headings a hint of an irregular printed edge (the letters stay
-// solid and dark).
+
+// The Christmas-red background behind every page.
 function CosmicBackground() {
   const c = COLORS;
   return (
@@ -732,12 +696,6 @@ function CosmicBackground() {
       <div style={styles(c).eliteWrap} aria-hidden="true">
         <div style={styles(c).eliteVignette} />
       </div>
-      <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true" focusable="false">
-        <filter id="lp-ink" x="-2%" y="-10%" width="104%" height="120%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="edge" />
-          <feDisplacementMap in="SourceGraphic" in2="edge" scale="1.1" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-      </svg>
     </>
   );
 }
@@ -1225,44 +1183,42 @@ const NEON_CSS = `
   }
 `;
 
+// The home page sits straight on the Christmas red: ivory and beige type,
+// dark-green bands and buttons (the Christmas palette).
+const XM = { red: "#BA0523", ivory: "#F8EEDF", beige: "#E6BE9A", green: "#1D351D", green2: "#325632", darkred: "#6F0F11" };
+
 const HOME_CSS = `
   .lp-home { height: 100vh; height: 100dvh; width: 100%; box-sizing: border-box; padding-top: ${POSTER_TOP}px; overflow: hidden; display: flex; justify-content: center; align-items: flex-start; }
   .lp-home.lp-home-scroll { height: auto; min-height: 100vh; overflow: visible; padding-bottom: 120px; }
   .lp-poster {
-    position: relative; box-sizing: border-box; width: min(94vw, 680px); font-size: 14px; padding: 1em 1.9em 0.9em; color: ${INK}; font-family: ${font.body}; text-align: center;
-    ${PAPER_BG}
-    box-shadow: 0 18px 34px rgba(20, 12, 6, 0.6);
-    display: flex; flex-direction: column; align-items: center; gap: 0.58em;
+    position: relative; box-sizing: border-box; width: min(94vw, 680px); font-size: 14px; padding: 0.6em 1.4em 0.6em; color: ${XM.ivory}; font-family: ${font.body}; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 0.6em;
   }
-  .lp-poster .lp-pin { top: -0.75em; }
-  .lp-ink { filter: url(#lp-ink); }
   .lp-poster h1, .lp-poster h2, .lp-poster p { margin: 0; }
-  .lp-frameline { width: 100%; height: 1.5em; color: ${INK}; display: block; }
-  .lp-frameline.bottom { transform: scaleY(-1); }
 
-  .lp-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.55em 0.6em; padding: 0.35em 0 0.15em; }
+  .lp-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.55em 0.6em; padding: 0.2em 0 0.2em; }
   .lp-tab {
-    display: inline-flex; align-items: center; justify-content: center; min-height: 2.1em; padding: 0 0.8em; box-sizing: border-box; text-decoration: none;
-    font-family: ${font.display}; font-weight: 700; font-size: 0.82em; letter-spacing: 0.1em; text-transform: uppercase; color: ${INK};
-    border: 1.5px solid ${INK}; background: transparent; transition: background 0.15s ease, color 0.15s ease;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.45em; min-height: 2.2em; padding: 0 0.95em; box-sizing: border-box; text-decoration: none; cursor: pointer;
+    font-family: ${font.display}; font-weight: 600; font-size: 0.8em; letter-spacing: 0.12em; text-transform: uppercase; color: ${XM.ivory};
+    border: 1px solid ${withAlpha(XM.beige, 0.85)}; border-radius: 2px; background: transparent; transition: background 0.15s ease, color 0.15s ease;
   }
-  .lp-tab:hover, .lp-tab[aria-current="page"] { background: ${INK}; color: ${COLORS.onAccent}; }
+  .lp-tab:hover, .lp-tab[aria-current="page"], .lp-tab[aria-expanded="true"] { background: ${XM.green}; border-color: ${XM.green}; color: ${XM.ivory}; }
   .lp-tab svg { width: 1.25em; height: 1.25em; }
 
   .lp-header { display: flex; align-items: center; justify-content: center; gap: 1em; }
   .lp-photo {
     width: 5.6em; height: 5.6em; object-fit: cover; display: block; box-sizing: border-box; flex-shrink: 0;
-    border: 0.3em solid #120C0A; outline: 0.1em solid #120C0A; outline-offset: 0.17em; filter: sepia(0.3) contrast(1.08);
+    border: 0.3em solid #120C0A; outline: 0.1em solid #120C0A; outline-offset: 0.17em; filter: sepia(0.2) contrast(1.06);
   }
-  .lp-name { font-family: ${font.poster}; font-weight: 400; font-size: 2.9em; line-height: 0.98; letter-spacing: 0.01em; text-transform: uppercase; text-align: left; }
+  .lp-name { font-family: ${font.poster}; font-weight: 700; font-size: 2.75em; line-height: 1.02; letter-spacing: 0.02em; text-align: left; color: ${XM.ivory}; }
   .lp-name span { display: block; }
-  .lp-thickrule { width: 100%; height: 0.55em; border-top: 0.24em solid ${INK}; border-bottom: 0.08em solid ${INK}; box-sizing: border-box; }
+  .lp-thickrule { width: 100%; height: 0.5em; border-top: 0.16em solid ${XM.beige}; border-bottom: 0.06em solid ${XM.beige}; box-sizing: border-box; }
   .lp-band {
-    display: inline-flex; align-items: center; justify-content: center; gap: 0.7em; padding: 0.3em 1.4em; background: ${INK}; color: ${COLORS.onAccent};
-    box-shadow: inset 0 0 0 0.14em ${INK}, inset 0 0 0 0.22em ${withAlpha(COLORS.onAccent, 0.8)};
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.7em; padding: 0.35em 1.5em; background: ${XM.green}; color: ${XM.beige};
+    box-shadow: inset 0 0 0 0.16em ${XM.green}, inset 0 0 0 0.24em ${withAlpha(XM.beige, 0.85)};
   }
-  .lp-band .txt { font-family: ${font.display}; font-weight: 800; font-size: 1.32em; letter-spacing: 0.2em; text-transform: uppercase; }
-  .lp-band .star { font-size: 0.95em; line-height: 1; }
+  .lp-band .txt { font-family: ${font.display}; font-weight: 700; font-size: 1.2em; letter-spacing: 0.18em; text-transform: uppercase; }
+  .lp-band .star { font-size: 0.9em; line-height: 1; }
 
   /* The telephone: every 2.6 seconds it gives a gentle buzz (with the
      WhatsApp button on it), and the lines splash out around it while it
@@ -1286,16 +1242,16 @@ const HOME_CSS = `
   .lp-wa {
     position: absolute; left: 50.1%; top: 38.8%; width: 24.6%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; box-sizing: border-box;
     display: flex; align-items: center; justify-content: center; color: #FFFFFF; background: #25D366;
-    box-shadow: 0 0 0 0.16em ${INK}, 0 0 0 0.3em #128C7E; transition: background 0.15s ease;
+    box-shadow: 0 0 0 0.16em ${XM.beige}, 0 0 0 0.3em #128C7E; transition: background 0.15s ease;
   }
   .lp-wa:hover { background: #20BD5A; }
   .lp-wa svg { width: 56%; height: 56%; }
-  /* Like the wanted poster's middle: text | picture | text. On a narrow
-     poster, the telephone sits beside the opening and the rest goes below. */
+  /* Text | telephone | text on a wide screen; on a phone the telephone
+     comes first, then "It's absolutely free", then the rest. */
   .lp-middle { display: grid; grid-template-columns: minmax(0, 1fr) 18em minmax(0, 1fr); gap: 1.2em; align-items: center; width: 100%; }
   .lp-col { display: flex; flex-direction: column; gap: 0.55em; }
   .lp-col .lp-text { text-align: center; }
-  .lp-dots { letter-spacing: 0.5em; font-weight: 700; line-height: 1; }
+  .lp-dots { letter-spacing: 0.5em; font-weight: 700; line-height: 1; color: ${XM.beige}; }
   .lp-poster:not(.wide) .lp-middle { grid-template-columns: minmax(0, 1fr); gap: 0.55em; justify-items: center; }
   .lp-poster:not(.wide) .lp-phone { order: -2; width: 17em; }
   .lp-poster:not(.wide) .lp-free { order: -1; }
@@ -1306,56 +1262,57 @@ const HOME_CSS = `
   .lp-xmas img { height: 4.6em; width: auto; display: block; }
   .lp-poster:not(.wide) .lp-xmas img + img { display: none; }
   .lp-poster:not(.wide) .lp-xmas img { height: 4em; }
-  .lp-headline { font-family: ${font.poster}; font-weight: 400; text-transform: uppercase; line-height: 1.02; }
+  .lp-headline { font-family: ${font.poster}; font-weight: 700; line-height: 1.05; color: ${XM.ivory}; }
   .lp-headline span { display: block; }
-  .lp-headline .big { font-size: 2.15em; }
-  .lp-headline .small { font-size: 1.12em; letter-spacing: 0.06em; margin-top: 0.25em; }
-  .lp-text { max-width: 35em; font-size: 1em; line-height: 1.45; color: ${INK}; }
-  .lp-free { width: min(100%, 33em); box-sizing: border-box; padding: 0.45em 0.4em; border-top: 0.2em solid ${INK}; border-bottom: 0.2em solid ${INK}; display: flex; flex-direction: column; gap: 0.15em; }
-  .lp-free strong { font-family: ${font.display}; font-weight: 800; font-size: 1.55em; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.1; }
-  .lp-free span { font-style: italic; font-size: 1em; line-height: 1.4; }
-  .lp-welcome { padding: 0.3em 1.2em; background: ${INK}; color: ${COLORS.onAccent}; font-family: ${font.display}; font-weight: 700; font-size: 1.12em; letter-spacing: 0.12em; text-transform: uppercase; }
+  .lp-headline .big { font-size: 2.2em; }
+  .lp-headline .small { font-family: ${font.display}; font-weight: 600; font-size: 1.1em; letter-spacing: 0.14em; text-transform: uppercase; margin-top: 0.3em; color: ${XM.beige}; }
+  .lp-text { max-width: 35em; font-size: 1.12em; font-weight: 500; line-height: 1.4; color: ${XM.ivory}; }
+  .lp-free { width: min(100%, 33em); box-sizing: border-box; padding: 0.45em 0.4em; border-top: 1px solid ${XM.beige}; border-bottom: 1px solid ${XM.beige}; display: flex; flex-direction: column; gap: 0.15em; }
+  .lp-free strong { font-family: ${font.display}; font-weight: 700; font-size: 1.45em; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1.15; color: ${XM.beige}; }
+  .lp-free span { font-style: italic; font-size: 1.12em; font-weight: 500; line-height: 1.35; color: ${XM.ivory}; }
+  .lp-welcome { padding: 0.35em 1.3em; background: ${XM.green}; color: ${XM.beige}; font-family: ${font.display}; font-weight: 600; font-size: 1.05em; letter-spacing: 0.12em; text-transform: uppercase; }
   .lp-welcome b { font-family: ${font.body}; font-weight: 400; }
 
   .lp-actions { display: flex; flex-direction: column; align-items: center; gap: 0.7em; width: min(100%, 26em); margin-top: 0.2em; }
-  .lp-form { width: 100%; box-sizing: border-box; padding: 0.6em 0.8em 0.7em; border: 2px solid ${INK}; box-shadow: inset 0 0 0 3px #EAD39E, inset 0 0 0 4px ${INK}; display: flex; flex-direction: column; gap: 0.45em; text-align: left; background: rgba(240, 220, 168, 0.55); }
-  .lp-form-title { font-family: ${font.display}; font-weight: 800; font-size: 1.1em; letter-spacing: 0.14em; text-transform: uppercase; text-align: center; }
-  .lp-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5em; }
-  .lp-form label { display: flex; flex-direction: column; gap: 0.2em; font-family: ${font.display}; font-weight: 700; font-size: 0.78em; letter-spacing: 0.08em; text-transform: uppercase; color: ${INK}; }
-  .lp-form .req { color: ${COLORS.bad}; }
-  .lp-form input, .lp-form textarea { font-family: ${font.body}; font-size: 1.22em; color: ${INK}; background: #F6E8C2; border: 1.5px solid ${INK}; border-radius: 0; padding: 0.3em 0.45em; box-sizing: border-box; width: 100%; resize: none; text-transform: none; letter-spacing: 0; }
-  .lp-form input:focus-visible, .lp-form textarea:focus-visible { outline: 2px solid ${INK}; outline-offset: 1px; }
-  .lp-form-note { font-size: 0.85em; line-height: 1.35; color: ${COLORS.good}; text-align: center; }
-  .lp-form-note.err { color: ${COLORS.bad}; }
-  .lp-submit { width: 100%; padding: 0.55em; }
-  .lp-write { width: 100%; font-size: 1.2em; padding: 0.7em; }
-  .lp-dialog { border: 0; padding: 0; background: transparent; width: min(92vw, 460px); max-width: none; overflow: visible; color: ${INK}; }
-  .lp-dialog::backdrop { background: rgba(20, 12, 6, 0.62); }
-  .lp-dialog-card { position: relative; box-sizing: border-box; font-size: 16px; padding: 2.4em 1.2em 1.2em; ${PAPER_BG} box-shadow: 0 18px 40px rgba(10, 6, 2, 0.6); }
-  .lp-dialog .lp-form { background: transparent; }
-  .lp-dialog .lp-form textarea { min-height: 6em; }
-  .lp-dialog-close {
-    position: absolute; top: 0.25em; right: 0.35em; width: 1.8em; height: 1.8em; border: 0; background: transparent; cursor: pointer;
-    font-family: ${font.display}; font-size: 1.4em; line-height: 1; color: ${INK};
-  }
-  .lp-dialog-close:focus-visible { outline: 2px solid ${INK}; outline-offset: 2px; }
-  @media (max-width: 420px) { .lp-dialog .lp-form-row { grid-template-columns: 1fr; } }
   .lp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7em; width: 100%; }
   .lp-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.6em; box-sizing: border-box; text-decoration: none; cursor: pointer;
     font-family: ${font.display}; font-weight: 700; font-size: 1em; letter-spacing: 0.13em; text-transform: uppercase; line-height: 1.1;
-    padding: 0.75em 0.6em; color: ${INK}; background: #F0DCA8;
-    border: 2px solid ${INK}; box-shadow: inset 0 0 0 3px #F0DCA8, inset 0 0 0 4px ${INK};
-    transition: background 0.15s ease, color 0.15s ease;
+    padding: 0.75em 0.6em; color: ${XM.ivory}; background: transparent; border: 1px solid ${XM.beige}; border-radius: 2px;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   }
-  .lp-btn:hover { background: ${INK}; color: ${COLORS.onAccent}; box-shadow: inset 0 0 0 3px ${INK}, inset 0 0 0 4px ${COLORS.onAccent}; }
-  .lp-btn-solid { background: ${INK}; color: ${COLORS.onAccent}; box-shadow: inset 0 0 0 3px ${INK}, inset 0 0 0 4px ${COLORS.onAccent}; }
-  .lp-btn-solid:hover { background: ${COLORS.accentHover}; }
+  .lp-btn:hover { background: ${XM.green2}; border-color: ${XM.green2}; }
+  .lp-btn-solid { background: ${XM.green}; border-color: ${XM.green}; color: ${XM.beige}; box-shadow: inset 0 0 0 3px ${XM.green}, inset 0 0 0 4px ${withAlpha(XM.beige, 0.8)}; }
+  .lp-btn-solid:hover { background: ${XM.green2}; border-color: ${XM.green2}; }
+  .lp-write { width: 100%; font-size: 1.2em; padding: 0.7em; }
   .lp-star { font-size: 0.8em; }
-  .lp-footer { width: 100%; font-family: ${font.mono}; font-size: 0.74em; line-height: 1.6; color: ${INK}; }
-  .lp-footer a { color: ${INK}; text-decoration: underline; text-underline-offset: 2px; }
-  .lp-footer .dot { margin: 0 0.35em; }
-  .lp-tab:focus-visible, .lp-btn:focus-visible, .lp-wa:focus-visible, .lp-footer a:focus-visible { outline: 2px solid ${INK}; outline-offset: 3px; }
+  .lp-footer { width: 100%; font-family: ${font.body}; font-weight: 500; font-size: 0.9em; line-height: 1.6; color: ${XM.ivory}; }
+  .lp-footer a { color: ${XM.beige}; text-decoration: underline; text-underline-offset: 2px; }
+  .lp-footer .dot { margin: 0 0.35em; color: ${XM.beige}; }
+  .lp-tab:focus-visible, .lp-btn:focus-visible, .lp-wa:focus-visible, .lp-footer a:focus-visible { outline: 2px solid ${XM.ivory}; outline-offset: 3px; }
+
+  /* The Write to Me form, in a dialog on a cream card. */
+  .lp-form { width: 100%; box-sizing: border-box; padding: 0.6em 0.8em 0.7em; display: flex; flex-direction: column; gap: 0.5em; text-align: left; color: ${INK}; }
+  .lp-form-title { font-family: ${font.poster}; font-weight: 700; font-size: 1.5em; text-align: center; color: ${XM.darkred}; }
+  .lp-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5em; }
+  .lp-form label { display: flex; flex-direction: column; gap: 0.25em; font-family: ${font.display}; font-weight: 600; font-size: 0.78em; letter-spacing: 0.08em; text-transform: uppercase; color: ${XM.green}; }
+  .lp-form .req { color: ${XM.darkred}; }
+  .lp-form input, .lp-form textarea { font-family: ${font.body}; font-size: 1.3em; font-weight: 500; color: ${INK}; background: #FFFDF9; border: 1px solid ${withAlpha(XM.green, 0.55)}; border-radius: 3px; padding: 0.3em 0.45em; box-sizing: border-box; width: 100%; resize: none; text-transform: none; letter-spacing: 0; }
+  .lp-form input:focus-visible, .lp-form textarea:focus-visible { outline: 2px solid ${XM.green}; outline-offset: 1px; }
+  .lp-form-note { font-size: 0.95em; line-height: 1.35; color: ${XM.green2}; text-align: center; }
+  .lp-form-note.err { color: ${XM.darkred}; }
+  .lp-form .lp-btn-solid { color: ${XM.ivory}; }
+  .lp-submit { width: 100%; padding: 0.6em; }
+  .lp-dialog { border: 0; padding: 0; background: transparent; width: min(92vw, 460px); max-width: none; overflow: visible; color: ${INK}; }
+  .lp-dialog::backdrop { background: rgba(30, 4, 6, 0.62); }
+  .lp-dialog-card { position: relative; box-sizing: border-box; font-size: 16px; padding: 2.4em 1.2em 1.2em; background: ${COLORS.surface}; border-radius: 6px; box-shadow: 0 18px 40px rgba(20, 2, 4, 0.55); }
+  .lp-dialog .lp-form textarea { min-height: 6em; }
+  .lp-dialog-close {
+    position: absolute; top: 0.25em; right: 0.35em; width: 1.8em; height: 1.8em; border: 0; background: transparent; cursor: pointer;
+    font-family: ${font.display}; font-size: 1.4em; line-height: 1; color: ${XM.green};
+  }
+  .lp-dialog-close:focus-visible { outline: 2px solid ${XM.green}; outline-offset: 2px; }
+  @media (max-width: 420px) { .lp-dialog .lp-form-row { grid-template-columns: 1fr; } }
 
   @media (prefers-reduced-motion: reduce) {
     .lp-phone-sparks, .lp-phone-buzz { animation: none; opacity: 1; transform: none; }
@@ -1363,17 +1320,7 @@ const HOME_CSS = `
   }
 `;
 
-// The curly rule across the top and bottom of the poster, raised in the middle.
-function LpFrameLine({ bottom = false }) {
-  return (
-    <svg className={`lp-frameline${bottom ? " bottom" : ""}`} viewBox="0 0 600 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <path fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" vectorEffect="non-scaling-stroke"
-        d="M20 20 C8 20 6 10 14 8 C20 7 22 14 16 15 M20 20 H222 C236 20 236 6 250 6 H350 C364 6 364 20 378 20 H580 M580 20 C592 20 594 10 586 8 C580 7 578 14 584 15" />
-    </svg>
-  );
-}
-
-// Christmas pictures from Benjamin's woodcut sheet, in black, beside the
+// Christmas pictures from Benjamin's woodcut sheet, in the palette's beige, beside the
 // headline: two on each side (one on a phone).
 const XMAS_ART = {
   gift: { w: 231, h: 249 }, stocking: { w: 194, h: 271 }, cane: { w: 142, h: 264 }, ginger: { w: 224, h: 262 },
@@ -1455,27 +1402,27 @@ function HomeScreen() {
     <div className="lp-home" data-testid="home">
       <style>{HOME_CSS}</style>
       <section ref={posterRef} className="lp-poster" aria-labelledby="hm-title" data-testid="poster">
-        <span className="lp-pin l" aria-hidden="true" /><span className="lp-pin r" aria-hidden="true" />
-        <LpFrameLine />
 
         <nav className="lp-tabs" aria-label="Main">
-          {TOP_TABS.map((t, i) => (
+          {TOP_TABS.map((t, i) => (t.pop ? (
+            <ContactTab key={t.key} className="lp-tab lp-neon" style={{ "--d": `${(-i * 0.7).toFixed(2)}s` }} />
+          ) : (
             <Link key={t.key} to={t.to || VIEW_PATH[t.key] || "/"} className="lp-tab lp-neon" style={{ "--d": `${(-i * 0.7).toFixed(2)}s` }}
               aria-current={t.key === "home" ? "page" : undefined}>
               <TabLabel t={t} />
             </Link>
-          ))}
+          )))}
         </nav>
 
         <div className="lp-header">
           <img src="/benjamin-mithra.jpg" alt="Benjamin Mithra" width="360" height="360" className="lp-photo" data-testid="home-photo" />
-          <h1 id="hm-title" className="lp-name lp-ink"><span>Benjamin</span> <span>Mithra</span></h1>
+          <h1 id="hm-title" className="lp-name"><span>Benjamin</span> <span>Mithra</span></h1>
         </div>
         <div className="lp-thickrule" aria-hidden="true" />
-        <p className="lp-band"><span className="star" aria-hidden="true">★</span><span className="txt">Life Coach</span><span className="star" aria-hidden="true">★</span></p>
+        <p className="lp-band"><span className="star" aria-hidden="true">★</span><span className="txt">Life Coaching for Seniors</span><span className="star" aria-hidden="true">★</span></p>
         <div className="lp-headrow">
           <LpXmasArt pics={["gift", "stocking"]} />
-          <h2 className="lp-headline lp-ink"><span className="big">Feeling lonely</span> <span className="small">this Holiday Season?</span></h2>
+          <h2 className="lp-headline"><span className="big">Feeling lonely</span> <span className="small">this Holiday Season?</span></h2>
           <LpXmasArt pics={["cane", "ginger"]} />
         </div>
         <div className="lp-middle">
@@ -1498,7 +1445,7 @@ function HomeScreen() {
             <p className="lp-dots" aria-hidden="true">• • •</p>
             {HOME_HOLIDAY_CLOSING.map((t) => <p key={t} className="lp-text">{t}</p>)}
           </div>
-          <p className="lp-free"><strong className="lp-ink">It's absolutely free.</strong> <span>No charges, no catch, no obligations. Just a genuine conversation.</span></p>
+          <p className="lp-free"><strong>It's absolutely free.</strong> <span>No charges, no catch, no obligations. Just a genuine conversation.</span></p>
         </div>
         <p className="lp-welcome">You're welcome here. <b aria-label="heart">♥</b></p>
 
@@ -1519,7 +1466,6 @@ function HomeScreen() {
           <Link to={VIEW_PATH.disclaimer}>Disclaimer</Link><span className="dot" aria-hidden="true">·</span>
           <Link to={VIEW_PATH.terms}>Terms and Conditions</Link>
         </footer>
-        <LpFrameLine bottom />
       </section>
 
       <dialog ref={dialogRef} className="lp-dialog" aria-label="Write to me" onClose={onFormClosed} onClick={(e) => { if (e.target === dialogRef.current) closeForm(); }} data-testid="write-to-me-dialog">
@@ -3740,7 +3686,8 @@ function RVLabScreen() {
 // Contact
 // =================================================================
 const WHATSAPP_NUMBER = "447440573315";
-const EMAIL_ADDRESS = "benjaminmithra@gmail.com";
+const EMAIL_ADDRESS = "benjamin@benjaminmithra.com";
+const WHATSAPP_DISPLAY = "+44 7440573315";
 const FORMSPREE_ENDPOINT = "https://formspree.io/f/xjyvqwrd";
 function WhatsAppIcon() {
   return (
@@ -4752,10 +4699,70 @@ const TOP_TABS = [
   { key: "articles", label: "Articles" },
   { key: "exercises", label: "Mind Exercises" },
   { key: "games", label: "Brain Games" },
+  { key: "contactpop", label: "Contact", pop: true },
 ];
 
 function TabLabel({ t }) {
   return t.label;
+}
+
+// The Contact tab: opens a small panel with the WhatsApp number and the
+// email address, each with its symbol. Tapping either opens WhatsApp or
+// the email app.
+const CONTACT_CSS = `
+  .lp-contact { position: relative; display: inline-flex; }
+  .lp-contact-panel {
+    position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); z-index: 120; box-sizing: border-box;
+    display: flex; flex-direction: column; gap: 4px; padding: 10px; min-width: max-content; text-align: left;
+    background: #F8F0E6; border-radius: 6px; box-shadow: 0 12px 30px rgba(40, 0, 6, 0.45);
+  }
+  .lp-contact-panel a {
+    display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 4px; text-decoration: none;
+    font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 17px; letter-spacing: 0; text-transform: none; color: #1D2A1D;
+  }
+  .lp-contact-panel a:hover, .lp-contact-panel a:focus-visible { background: #EFE2D1; outline: none; }
+  .lp-contact-panel svg { width: 22px; height: 22px; flex-shrink: 0; }
+  .lp-contact-panel .wa svg { color: #25D366; }
+  .lp-contact-panel .mail svg { color: #8B181D; }
+  .lp-contact-inline { position: static; transform: none; box-shadow: none; padding: 0; min-width: 0; background: transparent; border-top: 1px solid rgba(29, 53, 29, 0.25); padding-top: 4px; }
+  .lp-contact-inline a { font-size: 15px; padding: 7px 10px; }
+`;
+function ContactLinks({ className = "" }) {
+  return (
+    <>
+      <a className={`wa ${className}`} href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${WHATSAPP_DISPLAY}`} data-testid="contact-whatsapp">
+        <WhatsAppIcon /><span>{WHATSAPP_DISPLAY}</span>
+      </a>
+      <a className={`mail ${className}`} href={`mailto:${EMAIL_ADDRESS}`} aria-label={`Email ${EMAIL_ADDRESS}`} data-testid="contact-email">
+        <EmailIcon /><span>{EMAIL_ADDRESS}</span>
+      </a>
+    </>
+  );
+}
+function ContactTab({ className, style }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const panelId = useId();
+  useEffect(() => {
+    if (!open) return undefined;
+    const away = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  return (
+    <span className="lp-contact" ref={ref}>
+      <button type="button" className={className} style={style} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((o) => !o)} data-testid="contact-tab">
+        Contact
+      </button>
+      {open && (
+        <div id={panelId} className="lp-contact-panel" role="group" aria-label="Contact Benjamin" data-testid="contact-panel">
+          <ContactLinks />
+        </div>
+      )}
+    </span>
+  );
 }
 const HAMBURGER_MENU_ITEMS = [
   ...TOP_TABS,
@@ -4795,7 +4802,7 @@ const EXERCISE_KEY_FROM_SLUG = Object.fromEntries(Object.entries(EXERCISE_SLUG).
 // change (including on the very first load, which is what the
 // prerender step below captures into the static HTML for that URL).
 const PAGE_META = {
-  home: { title: "Benjamin Mithra | Life Coach", description: "Feeling lonely this holiday season? Benjamin Mithra, Life Coach, offers a free, friendly conversation: no charges, no catch, no obligations." },
+  home: { title: "Benjamin Mithra | Life Coaching for Seniors", description: "Feeling lonely this holiday season? Benjamin Mithra, Life Coaching for Seniors, offers a free, friendly conversation: no charges, no catch, no obligations." },
   journals: { title: "Journals | Mind Interpreter", description: "Reflections and reading on consciousness, cognition, and mindfulness from Benjamin Mithra. New journal entries coming soon." },
   exercises: { title: "Mind Exercises | Mind Interpreter", description: "Guided mindfulness breathing, leetspeak reading, flow typing, and Guilford's divergent thinking test to train focus, calm, and cognitive fluency." },
   "exercise-breathing": { title: "Mindfulness Breathing Exercise | Mind Interpreter", description: "A guided breathing exercise: inhale, hold, exhale, and hold again, paced to help you slow down and breathe more deliberately." },
@@ -5000,20 +5007,15 @@ export default function App() {
           }
           .fade-in { animation: fadeIn 0.35s ease both; }
           ${NEON_CSS}
-          /* Victorian letterpress: every page is a parchment poster pinned to a
-             wooden board, with worn, slightly irregular ink on its headings. */
+          /* Every page but home sits on a plain cream panel on the Christmas red. */
           html, body { margin: 0; }
-          main h1, main h2 { filter: url(#lp-ink); }
           .lp-sheet {
             position: relative; z-index: 2; box-sizing: border-box; width: calc(100% - 28px); max-width: 860px; margin: 40px auto 28px;
             display: flex; flex-direction: column; align-items: center;
-            ${PAPER_BG}
-            box-shadow: 0 18px 34px rgba(20, 12, 6, 0.55);
+            background: ${c.surface}; border-radius: 8px; box-shadow: 0 14px 34px rgba(60, 0, 8, 0.4);
           }
-          .lp-pin { position: absolute; top: -12px; width: 18px; height: 18px; border-radius: 50%; background: #A8823E; border: 1.5px solid #3A2410; box-shadow: inset -3px -3px 0 rgba(58, 36, 16, 0.35), 0 3px 4px rgba(20, 10, 4, 0.5); z-index: 3; }
-          .lp-pin::after { content: ""; position: absolute; top: 3px; left: 4px; width: 5px; height: 4px; border-radius: 50%; background: rgba(255, 240, 200, 0.75); }
-          .lp-pin.l { left: 14px; } .lp-pin.r { right: 14px; }
-          @media (max-width: 600px) { .lp-sheet { width: calc(100% - 10px); margin-top: 34px; } }
+          @media (max-width: 600px) { .lp-sheet { width: calc(100% - 12px); margin-top: 34px; } }
+          ${CONTACT_CSS}
           .nav-btn:hover { background: ${c.accentPressed} !important; border-color: ${c.accentPressed} !important; color: ${c.onAccent} !important; -webkit-text-stroke: var(--text-outline-on-accent) !important; }
           .hero-btn:hover { background: ${c.accentHover} !important; border-color: ${c.accentHover} !important; color: ${c.onAccent} !important; -webkit-text-stroke: var(--text-outline-on-accent) !important; }
           .home-footer-link:hover { color: ${c.accent} !important; }
@@ -5042,19 +5044,22 @@ export default function App() {
           </>
         )}
 
-        {/* Every page but home sits on a parchment poster pinned to the board;
-            the home page is its own poster, sized to fit the screen. */}
+        {/* Every page but home sits on a cream panel; the home page is sized
+            to fit the screen. */}
         <Sheet {...sheetProps}>
-        {view !== "home" && <><span className="lp-pin l" aria-hidden="true" /><span className="lp-pin r" aria-hidden="true" /></>}
         {view === "home" ? null : view === "contact" ? (
           <div style={{ ...styles(c).topBar, maxWidth: 820 }}>
             <div className="top-tabs" style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", width: "100%" }}>
               {TOP_TABS.map((t, i) => (
                 <Fragment key={t.key}>
                   {i > 0 && " "}
-                  <Link to={t.to || VIEW_PATH[t.key] || "/"} className="nav-btn lp-neon" style={{ "--d": `${(-i * 0.7).toFixed(2)}s`, ...styles(c).cornerBtn, ...(tabActive(t) ? styles(c).cornerBtnActive : {}) }}>
-                    <TabLabel t={t} />
-                  </Link>
+                  {t.pop ? (
+                    <ContactTab className="nav-btn lp-neon" style={{ "--d": `${(-i * 0.7).toFixed(2)}s`, ...styles(c).cornerBtn }} />
+                  ) : (
+                    <Link to={t.to || VIEW_PATH[t.key] || "/"} className="nav-btn lp-neon" style={{ "--d": `${(-i * 0.7).toFixed(2)}s`, ...styles(c).cornerBtn, ...(tabActive(t) ? styles(c).cornerBtnActive : {}) }}>
+                      <TabLabel t={t} />
+                    </Link>
+                  )}
                 </Fragment>
               ))}
             </div>
@@ -5070,11 +5075,16 @@ export default function App() {
                 <>
                   <div style={styles(c).hamburgerBackdrop} onClick={() => setMenuOpen(false)} />
                   <div style={styles(c).hamburgerMenu}>
-                    {HAMBURGER_MENU_ITEMS.map((t) => (
+                    {HAMBURGER_MENU_ITEMS.map((t) => (t.pop ? (
+                      // In the menu, Contact shows the WhatsApp number and the email directly.
+                      <div key={t.key} className="lp-contact-panel lp-contact-inline" role="group" aria-label="Contact Benjamin">
+                        <ContactLinks />
+                      </div>
+                    ) : (
                       <Link key={t.key} to={t.to || VIEW_PATH[t.key] || "/"} onClick={() => setMenuOpen(false)} className="nav-btn" style={{ ...styles(c).hamburgerMenuItem, ...(tabActive(t) ? styles(c).cornerBtnActive : {}) }}>
                         <TabLabel t={t} />
                       </Link>
-                    ))}
+                    )))}
                   </div>
                 </>
               )}
@@ -5250,11 +5260,11 @@ function styles(c) {
     },
 
     // ---- Background ----
-    eliteWrap: { position: "fixed", inset: 0, overflow: "hidden", zIndex: 0, pointerEvents: "none", background: "#7A6150" },
+    eliteWrap: { position: "fixed", inset: 0, overflow: "hidden", zIndex: 0, pointerEvents: "none", background: "#BA0523" },
     eliteVignette: {
       position: "absolute", inset: 0,
-      backgroundImage: [WOOD_GRAIN, "radial-gradient(ellipse at center, transparent 55%, rgba(20, 12, 6, 0.4) 100%)"].join(", "),
-      backgroundSize: "1000px 1000px, auto",
+      backgroundImage: [RED_WEAVE, "radial-gradient(ellipse at center, transparent 60%, rgba(70, 0, 10, 0.28) 100%)"].join(", "),
+      backgroundSize: "420px 420px, auto",
     },
 
     mainHome: { padding: 0, maxWidth: "none", width: "100%" },

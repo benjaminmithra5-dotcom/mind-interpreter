@@ -6,7 +6,7 @@ import { test, expect } from "./helpers.js";
 // with WhatsApp in place of its dial, the holiday message, a Write to me
 // button (it opens the form), Mind Exercises and Brain Games, and the
 // footer (with Talk now).
-const TABS = ["Home", "Articles", "Mind Exercises", "Brain Games"];
+const TABS = ["Home", "Articles", "Mind Exercises", "Brain Games", "Contact"];
 const FITS = [[1280, 720], [1366, 768], [1440, 900], [1920, 1080], [1024, 768], [768, 1024], [390, 844], [360, 740]];
 // Wait for the web fonts: the poster refits itself once they arrive.
 const settle = async (page) => { await page.waitForLoadState("networkidle"); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(300); };
@@ -23,10 +23,10 @@ const keyframeProps = (page) => page.evaluate(() => {
 
 test("the heading, the holiday message and the form, all inside the poster", async ({ open }) => {
   const page = await open("/", { viewport: { width: 1366, height: 768 } });
-  await expect(page).toHaveTitle("Benjamin Mithra | Life Coach");
+  await expect(page).toHaveTitle("Benjamin Mithra | Life Coaching for Seniors");
   const poster = page.getByTestId("poster");
   await expect(poster.getByRole("heading", { level: 1 })).toHaveText("Benjamin Mithra");
-  await expect(poster.getByText("Life Coach", { exact: true })).toBeVisible();
+  await expect(poster.getByText("Life Coaching for Seniors", { exact: true })).toBeVisible();
   await expect(poster.getByRole("heading", { level: 2 })).toHaveText("Feeling lonely this Holiday Season?");
   for (const line of [
     "You don't have to spend the holidays feeling alone. If you'd like someone to talk to, share a story with, or simply spend a little time having a friendly conversation, I'm here for you.",
@@ -72,16 +72,19 @@ test("Write to me opens the form in a dialog; it checks the fields and closes ag
   await expect(d2).toBeHidden();
 });
 
-test("the tabs: Home, Articles, Mind Exercises and Brain Games (no RV Lab, no pencil)", async ({ open }) => {
+test("the tabs: Home, Articles, Mind Exercises, Brain Games and Contact", async ({ open }) => {
   const page = await open("/", { viewport: { width: 1366, height: 768 } });
-  const tabs = page.getByTestId("poster").getByRole("navigation", { name: "Main" }).getByRole("link");
-  expect(await tabs.allTextContents()).toEqual(TABS);
+  const tabs = page.getByTestId("poster").getByRole("navigation", { name: "Main" }).locator(".lp-tab");
+  expect((await tabs.allTextContents()).map((t) => t.trim())).toEqual(TABS);
   const contact = await open("/consultation", { viewport: { width: 1280, height: 800 } });
-  expect((await contact.locator(".top-tabs a").allTextContents()).map((t) => t.trim())).toEqual(TABS);
+  expect((await contact.locator(".top-tabs .nav-btn").allTextContents()).map((t) => t.trim())).toEqual(TABS);
   const sub = await open("/faq", { viewport: { width: 1280, height: 800 } });
   await sub.getByRole("button", { name: "Menu" }).click();
   const items = (await sub.locator('[style*="position: absolute"] a.nav-btn').allInnerTexts()).map((x) => x.trim().toLowerCase());
   expect(items).toEqual(["home", "articles", "mind exercises", "brain games", "privacy", "terms", "disclaimer"]);
+  // The menu shows the WhatsApp number and the email directly.
+  await expect(sub.getByTestId("contact-whatsapp")).toHaveText("+44 7440573315");
+  await expect(sub.getByTestId("contact-email")).toHaveText("benjamin@benjaminmithra.com");
   // RV Lab is still one of the Mind Exercises.
   await page.goto("/exercises");
   await page.getByRole("link", { name: /RV Lab/i }).first().click();
@@ -117,7 +120,7 @@ test("the telephone sits in the middle, with WhatsApp in place of the dial and R
   const w = await wa.boundingBox();
   expect(Math.abs(w.x + w.width / 2 - (p.x + p.width * 0.501))).toBeLessThan(2);
   expect(Math.abs(w.y + w.height / 2 - (p.y + p.height * 0.388))).toBeLessThan(2);
-  const band = await page.getByTestId("poster").getByText("Life Coach", { exact: true }).boundingBox();
+  const band = await page.getByTestId("poster").getByText("Life Coaching for Seniors", { exact: true }).boundingBox();
   expect(p.y).toBeGreaterThan(band.y + band.height - 1);
   // A mild buzz every 2.6 seconds (transform only), and the lines splash out with it.
   const props = await keyframeProps(page);
@@ -139,13 +142,13 @@ test("a thin neon light runs round the tabs and WhatsApp; no sparkles anywhere",
   const page = await open("/", { viewport: { width: 1366, height: 768 } });
   await settle(page);
   const poster = page.getByTestId("poster");
-  await expect(poster.locator(".lp-tab.lp-neon")).toHaveCount(4);
+  await expect(poster.locator(".lp-tab.lp-neon")).toHaveCount(5);
   await expect(page.getByTestId("home-whatsapp")).toHaveClass(/lp-neon/);
   await expect(page.locator(".lp-sparkle")).toHaveCount(0);
   const props = await keyframeProps(page);
   expect(props.lpBeam).toEqual(["--lp-beam"]);
   for (const gone of ["lpGlow", "lpTwinkle", "lpHalo"]) expect(props[gone]).toBeUndefined();
-  expect(await page.evaluate(() => document.getAnimations().filter((a) => a.animationName === "lpBeam").length)).toBe(5);
+  expect(await page.evaluate(() => document.getAnimations().filter((a) => a.animationName === "lpBeam").length)).toBe(6);
   // The neon is a thin ring: the tab keeps its size and place.
   const tab = poster.getByRole("link", { name: "Articles", exact: true });
   const b1 = await tab.boundingBox();
@@ -153,7 +156,7 @@ test("a thin neon light runs round the tabs and WhatsApp; no sparkles anywhere",
   expect(await tab.boundingBox()).toEqual(b1);
   // The other pages' tabs have it too.
   const contact = await open("/consultation", { viewport: { width: 1280, height: 800 } });
-  await expect(contact.locator(".top-tabs a.lp-neon")).toHaveCount(4);
+  await expect(contact.locator(".top-tabs .lp-neon")).toHaveCount(5);
   // Reduced motion: a steady neon outline and still spark lines.
   const still = await open("/", { viewport: { width: 1366, height: 768 }, reducedMotion: "reduce" });
   expect(await still.evaluate(() => document.getAnimations().filter((a) => ["lpBeam", "lpBuzz", "lpSplash"].includes(a.animationName)).length)).toBe(0);
@@ -234,20 +237,53 @@ test("the whole poster fits the screen with no scrolling, on laptops and phones"
   await expect(footer).toBeInViewport();
 });
 
-test("the poster style: wanted-poster paper and dark ink, pins, and wood behind", async ({ open }) => {
+test("the style: Christmas red, palette colours and Christmas type, no poster frame", async ({ open }) => {
   const page = await open("/", { viewport: { width: 1366, height: 768 } });
+  await settle(page);
+  // The whole background is Christmas red; the home content sits right on it.
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector("[aria-hidden=true]")).backgroundColor)).toBe("rgb(186, 5, 35)");
   const poster = page.getByTestId("poster");
-  expect(await poster.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(234, 211, 158)");
-  await expect(poster.locator(".lp-pin")).toHaveCount(2);
-  await expect(poster.locator(".lp-frameline")).toHaveCount(2);
-  for (const sel of ["#hm-title", ".lp-text", ".lp-footer", ".lp-headline"]) {
-    expect(await page.locator(sel).first().evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).opacity]), sel).toEqual(["rgb(71, 35, 23)", "1"]);
-  }
+  expect(await poster.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+  await expect(page.locator(".lp-pin, .lp-frameline")).toHaveCount(0);
+  // Cinzel Decorative headings (the Christmas Amour look-alike), Cormorant Garamond text.
+  for (const sel of ["#hm-title", ".lp-headline"]) expect(await page.locator(sel).evaluate((el) => getComputedStyle(el).fontFamily), sel).toContain("Cinzel Decorative");
+  expect(await page.locator(".lp-text").first().evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Cormorant Garamond");
+  // Ivory text, dark-green bands.
+  expect(await page.locator("#hm-title").evaluate((el) => getComputedStyle(el).color)).toBe("rgb(248, 238, 223)");
+  expect(await page.locator(".lp-band").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(29, 53, 29)");
+  // The other pages sit on a plain cream panel on the red.
   for (const path of ["/games", "/exercises", "/articles", "/consultation", "/faq"]) {
     const p = await open(path, { viewport: { width: 1280, height: 800 } });
-    await expect(p.getByTestId("poster-sheet"), path).toHaveCount(1);
+    const sheet = p.getByTestId("poster-sheet");
+    await expect(sheet, path).toHaveCount(1);
+    expect(await sheet.evaluate((el) => getComputedStyle(el).backgroundColor), path).toBe("rgb(248, 240, 230)");
     expect(await noSidewaysScroll(p), path).toBe(true);
   }
+});
+
+test("the Contact tab shows the WhatsApp number and the email, each with its symbol and link", async ({ open }) => {
+  const page = await open("/", { viewport: { width: 1366, height: 768 } });
+  await settle(page);
+  const tab = page.getByTestId("contact-tab");
+  await expect(tab).toHaveText("Contact");
+  await expect(tab).toHaveAttribute("aria-expanded", "false");
+  await tab.click();
+  await expect(tab).toHaveAttribute("aria-expanded", "true");
+  const panel = page.getByTestId("contact-panel");
+  const wa = panel.getByTestId("contact-whatsapp");
+  const mail = panel.getByTestId("contact-email");
+  await expect(wa).toHaveText("+44 7440573315");
+  await expect(wa).toHaveAttribute("href", "https://wa.me/447440573315");
+  await expect(wa.locator("svg")).toHaveCount(1);
+  await expect(mail).toHaveText("benjamin@benjaminmithra.com");
+  await expect(mail).toHaveAttribute("href", "mailto:benjamin@benjaminmithra.com");
+  await expect(mail.locator("svg")).toHaveCount(1);
+  // Escape closes it; it works on the other pages' tabs too.
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  const other = await open("/consultation", { viewport: { width: 1280, height: 800 } });
+  await other.locator(".top-tabs").getByTestId("contact-tab").click();
+  await expect(other.getByTestId("contact-panel").getByTestId("contact-email")).toHaveAttribute("href", "mailto:benjamin@benjaminmithra.com");
 });
 
 test("Diego's tip on the home page opens the Write to Me form", async ({ open }) => {
