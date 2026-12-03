@@ -4290,7 +4290,7 @@ function WhatsAppFloat() {
 }
 
 // =================================================================
-// Christmas music: five old carols, softly, round and round. It's on unless
+// Christmas music: a royalty-free Jingle Bells recording, round and round. It's on unless
 // the visitor turned it off (remembered on this device); browsers only let
 // sound start after a tap or key press, so it begins on the first one. The
 // green speaker button in the top-right corner turns it off and on. It

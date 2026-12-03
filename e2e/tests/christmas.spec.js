@@ -195,7 +195,7 @@ test("no sideways scroll at 390px or 1280px", async ({ open }) => {
   }
 });
 
-test("Christmas music: a green speaker top right turns four carols on and off, remembered; silent on the call pages", async ({ open }) => {
+test("Christmas music: a green speaker top right turns Jingle Bells on and off, remembered; silent on the call pages", async ({ open }) => {
   const page = await open("/", { viewport: { width: 1366, height: 768 } });
   const btn = page.getByTestId("music-toggle");
   await expect(btn).toBeVisible();
