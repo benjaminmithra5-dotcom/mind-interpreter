@@ -106,7 +106,7 @@ test("the telephone sits in the middle, with WhatsApp in place of the dial and R
   // Measure with the phone still.
   await page.evaluate(() => document.getAnimations().forEach((a) => { if (["lpBuzz", "lpSplash"].includes(a.animationName)) { a.pause(); a.currentTime = 2000; } }));
   const phone = page.getByTestId("home-telephone");
-  await expect(phone.getByRole("img", { name: "An old telephone" })).toHaveAttribute("src", "/telephone.webp");
+  await expect(phone.getByRole("img", { name: "A gold vintage telephone with the WhatsApp logo as its dial" })).toHaveAttribute("src", "/telephone.webp");
   await expect(phone.getByRole("img", { name: "Real Conversations" })).toHaveAttribute("src", "/telephone-banner.webp");
   // The phone and WhatsApp vibrate together; the banner stays still.
   await expect(page.getByTestId("home-telephone-buzz").getByTestId("home-whatsapp")).toHaveCount(1);
@@ -114,12 +114,12 @@ test("the telephone sits in the middle, with WhatsApp in place of the dial and R
   const wa = page.getByTestId("home-whatsapp");
   await expect(wa).toHaveAttribute("href", /^https:\/\/wa\.me\/447440573315\?text=/);
   await expect(wa).toHaveAttribute("aria-label", "Chat with Benjamin on WhatsApp");
-  expect(await wa.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(37, 211, 102)");
-  // WhatsApp is where the dial was: 50.1% across and 38.8% down the picture.
+  // The link sits exactly over the picture's WhatsApp circle: 49.8% across, 42.3% down, 22.9% wide.
   const p = await phone.boundingBox();
   const w = await wa.boundingBox();
-  expect(Math.abs(w.x + w.width / 2 - (p.x + p.width * 0.501))).toBeLessThan(2);
-  expect(Math.abs(w.y + w.height / 2 - (p.y + p.height * 0.388))).toBeLessThan(2);
+  expect(Math.abs(w.x + w.width / 2 - (p.x + p.width * 0.498))).toBeLessThan(2);
+  expect(Math.abs(w.y + w.height / 2 - (p.y + p.height * 0.423))).toBeLessThan(2);
+  expect(Math.abs(w.width - p.width * 0.229)).toBeLessThan(2);
   const band = await page.getByTestId("poster").getByText("Life Coaching for Seniors", { exact: true }).boundingBox();
   expect(p.y).toBeGreaterThan(band.y + band.height - 1);
   // A mild buzz every 2.6 seconds (transform only), and the lines splash out with it.
@@ -189,9 +189,10 @@ test("the new colour photo, and a thin black outline on the lettering and pictur
   for (const sel of ["#hm-title", ".lp-headline", ".lp-text", ".lp-band", ".lp-btn"]) {
     expect(await page.locator(sel).first().evaluate((el) => [getComputedStyle(el).webkitTextStrokeColor, getComputedStyle(el).paintOrder]), sel).toEqual(["rgb(0, 0, 0)", "stroke"]); // "stroke" = stroke under the fill
   }
-  for (const sel of [".lp-phone img", ".lp-xmas img"]) {
-    expect(await page.locator(sel).first().evaluate((el) => getComputedStyle(el).filter), sel).toContain("drop-shadow(rgb(0, 0, 0) 1px 0px 0px)");
-  }
+  expect(await page.locator(".lp-xmas img").first().evaluate((el) => getComputedStyle(el).filter)).toContain("drop-shadow(rgb(0, 0, 0) 1px 0px 0px)");
+  // The telephone picture is Benjamin's gold design; the neon runs round its WhatsApp circle.
+  for (const [src, n] of [["/telephone.webp", 1], ["/telephone-sparks.webp", 1], ["/telephone-banner.webp", 1]]) await expect(page.locator(`.lp-phone img[src="${src}"]`)).toHaveCount(n);
+  await expect(page.getByTestId("home-whatsapp")).toHaveClass(/lp-neon/);
 });
 
 test("a thin neon light runs round the tabs and WhatsApp; no sparkles anywhere", async ({ open }) => {

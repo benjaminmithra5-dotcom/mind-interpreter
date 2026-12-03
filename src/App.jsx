@@ -1226,13 +1226,13 @@ const HOME_CSS = `
      WhatsApp button on it), and the lines splash out around it while it
      does; the Real Conversations banner below stays still. WhatsApp sits
      where the dial was (50.1% across, 38.8% down, 24.6% of the width). */
-  .lp-phone { position: relative; margin: 0; width: 100%; aspect-ratio: 760 / 532; }
+  .lp-phone { position: relative; margin: 0; width: 100%; aspect-ratio: 760 / 530; }
   .lp-phone img, .lp-phone-buzz { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   /* Only the WhatsApp button takes taps (the banner picture lies on top of it). */
   .lp-phone img, .lp-phone-buzz { pointer-events: none; }
   .lp-wa { pointer-events: auto; z-index: 2; }
-  .lp-phone-buzz { transform-origin: 50% 77%; animation: lpBuzz 2.6s ease-in-out infinite; }
-  .lp-phone-sparks { transform-origin: 50.1% 40%; animation: lpSplash 2.6s ease-out infinite; }
+  .lp-phone-buzz { transform-origin: 50% 71%; animation: lpBuzz 2.6s ease-in-out infinite; }
+  .lp-phone-sparks { transform-origin: 49.8% 42%; animation: lpSplash 2.6s ease-out infinite; }
   @keyframes lpBuzz {
     0%, 36%, 100% { transform: rotate(0deg) translateX(0); }
     4% { transform: rotate(-1.6deg) translateX(-0.06em); } 8% { transform: rotate(1.6deg) translateX(0.06em); }
@@ -1244,13 +1244,14 @@ const HOME_CSS = `
     0% { opacity: 0.12; transform: scale(0.9); } 6% { opacity: 1; transform: scale(0.98); }
     30% { opacity: 0.95; transform: scale(1.07); } 44% { opacity: 0; transform: scale(1.13); } 100% { opacity: 0.12; transform: scale(0.9); }
   }
+  /* The WhatsApp circle is part of the telephone picture; the link sits
+     exactly over it (49.8% across, 42.3% down, 22.9% of the width), with
+     the neon line running round it. */
   .lp-wa {
-    position: absolute; left: 50.1%; top: 38.8%; width: 24.6%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; box-sizing: border-box;
-    display: flex; align-items: center; justify-content: center; color: #FFFFFF; background: #25D366;
-    box-shadow: 0 0 0 0.16em ${XM.beige}, 0 0 0 0.3em #128C7E; transition: background 0.15s ease;
+    position: absolute; left: 49.8%; top: 42.3%; width: 22.9%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; box-sizing: border-box;
+    display: block; background: transparent; transition: box-shadow 0.15s ease;
   }
-  .lp-wa:hover { background: #20BD5A; }
-  .lp-wa svg { width: 56%; height: 56%; }
+  .lp-wa:hover { box-shadow: 0 0 0.6em rgba(120, 255, 170, 0.75); }
   /* Text | telephone | text on a wide screen; on a phone the telephone
      comes first, then "It's absolutely free", then the rest. */
   .lp-middle { display: grid; grid-template-columns: minmax(0, 1fr) 18em minmax(0, 1fr); gap: 1.2em; align-items: center; width: 100%; }
@@ -1324,9 +1325,11 @@ const HOME_CSS = `
     -webkit-text-stroke: 0.09em #000; paint-order: stroke fill;
   }
   .lp-text, .lp-free span, .lp-footer { -webkit-text-stroke-width: 0.06em; }
-  .lp-phone img, .lp-xmas img {
+  .lp-xmas img {
     filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000);
   }
+  /* The telephone picture (gold body, ivory handset, green details) has its
+     own dark vintage-brown outline. */
   @media (prefers-reduced-motion: reduce) {
     .lp-phone-sparks, .lp-phone-buzz { animation: none; opacity: 1; transform: none; }
     .lp-wa, .lp-tab, .lp-btn { transition: none; }
@@ -1444,14 +1447,12 @@ function HomeScreen() {
             <p className="lp-text">{HOME_HOLIDAY_OPENING}</p>
           </div>
           <figure className="lp-phone" data-testid="home-telephone">
-            <img className="lp-phone-sparks" src="/telephone-sparks.webp" alt="" aria-hidden="true" width="760" height="532" />
+            <img className="lp-phone-sparks" src="/telephone-sparks.webp" alt="" aria-hidden="true" width="760" height="530" />
             <div className="lp-phone-buzz" data-testid="home-telephone-buzz">
-              <img src="/telephone.webp" alt="An old telephone" width="760" height="532" />
-              <a className="lp-wa lp-neon" href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(HOME_WHATSAPP_MESSAGE)}`} target="_blank" rel="noopener noreferrer" aria-label="Chat with Benjamin on WhatsApp" data-testid="home-whatsapp">
-                <WhatsAppIcon />
-              </a>
+              <img src="/telephone.webp" alt="A gold vintage telephone with the WhatsApp logo as its dial" width="760" height="530" />
+              <a className="lp-wa lp-neon" href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(HOME_WHATSAPP_MESSAGE)}`} target="_blank" rel="noopener noreferrer" aria-label="Chat with Benjamin on WhatsApp" data-testid="home-whatsapp" />
             </div>
-            <img className="lp-phone-banner" src="/telephone-banner.webp" alt="Real Conversations" width="760" height="532" />
+            <img className="lp-phone-banner" src="/telephone-banner.webp" alt="Real Conversations" width="760" height="530" />
           </figure>
 
           <div className="lp-col lp-closing">
