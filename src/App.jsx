@@ -1259,14 +1259,21 @@ const HOME_CSS = `
   .lp-col .lp-text { text-align: center; }
   .lp-dots { letter-spacing: 0.5em; font-weight: 700; line-height: 1; color: ${XM.beige}; }
   .lp-poster:not(.wide) .lp-middle { grid-template-columns: minmax(0, 1fr); gap: 0.55em; justify-items: center; }
-  .lp-poster:not(.wide) .lp-phone { order: -2; width: 17em; }
+  .lp-poster:not(.wide) .lp-phone { width: 17em; }
   .lp-poster:not(.wide) .lp-free { order: -1; }
   .lp-poster.wide .lp-free { grid-column: 1 / -1; justify-self: center; }
   .lp-poster:not(.wide) .lp-dots { display: none; }
   .lp-headrow { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.6em; width: 100%; }
   .lp-xmas { display: flex; align-items: flex-end; gap: 0.5em; }
   .lp-xmas img { height: 4.6em; width: auto; display: block; }
-  .lp-poster:not(.wide) .lp-xmas img + img { display: none; }
+  .lp-xmas .narrow-only { display: none; }
+  .lp-poster:not(.wide) .lp-xmas .wide-only { display: none; }
+  .lp-poster:not(.wide) .lp-xmas .narrow-only { display: block; }
+  /* On a phone, a gingerbread man and a stocking either side of the telephone. */
+  .lp-phone-row { display: contents; }
+  .lp-phone-side { display: none; }
+  .lp-poster:not(.wide) .lp-phone-row { display: flex; order: -2; align-items: center; justify-content: center; gap: 0.5em; }
+  .lp-poster:not(.wide) .lp-phone-side { display: block; height: 4.2em; width: auto; }
   .lp-poster:not(.wide) .lp-xmas img { height: 4em; }
   .lp-headline { font-family: ${font.poster}; font-weight: 700; line-height: 1.05; color: ${XM.ivory}; }
   .lp-headline span { display: block; }
@@ -1325,7 +1332,7 @@ const HOME_CSS = `
     -webkit-text-stroke: 0.09em #000; paint-order: stroke fill;
   }
   .lp-text, .lp-free span, .lp-footer { -webkit-text-stroke-width: 0.06em; }
-  .lp-xmas img {
+  .lp-xmas img, .lp-phone-side {
     filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000);
   }
   /* The telephone picture (gold body, ivory handset, green details) has its
@@ -1337,16 +1344,20 @@ const HOME_CSS = `
 `;
 
 // Christmas pictures from Benjamin's woodcut sheet, filled in ivory with dark lines (so the red page never shows through them), beside the
-// headline: two on each side (one on a phone).
+// headline: two on each side on a wide screen (one on a phone), and on a
+// phone one either side of the telephone too.
 const XMAS_ART = {
   gift: { w: 231, h: 249 }, stocking: { w: 194, h: 272 }, cane: { w: 142, h: 264 }, ginger: { w: 224, h: 264 },
 };
-function LpXmasArt({ pics }) {
+function XmasPic({ name, className = "" }) {
+  return <img src={`/xmas-${name}.webp`} alt="" width={XMAS_ART[name].w} height={XMAS_ART[name].h} className={`lp-xmas-${name} ${className}`} data-testid="home-xmas-art" />;
+}
+// "pics" show on a wide screen, "phonePic" on a phone.
+function LpXmasArt({ pics, phonePic }) {
   return (
     <div className="lp-xmas" aria-hidden="true">
-      {pics.map((name) => (
-        <img key={name} src={`/xmas-${name}.webp`} alt="" width={XMAS_ART[name].w} height={XMAS_ART[name].h} className={`lp-xmas-${name}`} data-testid="home-xmas-art" />
-      ))}
+      {pics.map((name) => <XmasPic key={name} name={name} className="wide-only" />)}
+      <XmasPic name={phonePic} className="narrow-only" />
     </div>
   );
 }
@@ -1437,23 +1448,27 @@ function HomeScreen() {
         <div className="lp-thickrule" aria-hidden="true" />
         <p className="lp-band"><span className="star" aria-hidden="true">★</span><span className="txt">Life Coaching for Seniors</span><span className="star" aria-hidden="true">★</span></p>
         <div className="lp-headrow">
-          <LpXmasArt pics={["gift", "stocking"]} />
+          <LpXmasArt pics={["gift", "stocking"]} phonePic="gift" />
           <h2 className="lp-headline"><span className="big">Feeling lonely</span> <span className="small">this Holiday Season?</span></h2>
-          <LpXmasArt pics={["cane", "ginger"]} />
+          <LpXmasArt pics={["gift", "ginger"]} phonePic="stocking" />
         </div>
         <div className="lp-middle">
           <div className="lp-col lp-opening">
             <p className="lp-dots" aria-hidden="true">• • •</p>
             <p className="lp-text">{HOME_HOLIDAY_OPENING}</p>
           </div>
-          <figure className="lp-phone" data-testid="home-telephone">
-            <img className="lp-phone-sparks" src="/telephone-sparks.webp" alt="" aria-hidden="true" width="760" height="530" />
-            <div className="lp-phone-buzz" data-testid="home-telephone-buzz">
-              <img src="/telephone.webp" alt="A gold vintage telephone with the WhatsApp logo as its dial" width="760" height="530" />
-              <a className="lp-wa lp-neon" href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(HOME_WHATSAPP_MESSAGE)}`} target="_blank" rel="noopener noreferrer" aria-label="Chat with Benjamin on WhatsApp" data-testid="home-whatsapp" />
-            </div>
-            <img className="lp-phone-banner" src="/telephone-banner.webp" alt="Real Conversations" width="760" height="530" />
-          </figure>
+          <div className="lp-phone-row">
+            <img className="lp-phone-side" src="/xmas-ginger.webp" alt="" aria-hidden="true" width={XMAS_ART.ginger.w} height={XMAS_ART.ginger.h} data-testid="home-phone-side" />
+            <figure className="lp-phone" data-testid="home-telephone">
+              <img className="lp-phone-sparks" src="/telephone-sparks.webp" alt="" aria-hidden="true" width="760" height="530" />
+              <div className="lp-phone-buzz" data-testid="home-telephone-buzz">
+                <img src="/telephone.webp" alt="A gold vintage telephone with the WhatsApp logo as its dial" width="760" height="530" />
+                <a className="lp-wa lp-neon" href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(HOME_WHATSAPP_MESSAGE)}`} target="_blank" rel="noopener noreferrer" aria-label="Chat with Benjamin on WhatsApp" data-testid="home-whatsapp" />
+              </div>
+              <img className="lp-phone-banner" src="/telephone-banner.webp" alt="Real Conversations" width="760" height="530" />
+            </figure>
+            <img className="lp-phone-side" src="/xmas-stocking.webp" alt="" aria-hidden="true" width={XMAS_ART.stocking.w} height={XMAS_ART.stocking.h} data-testid="home-phone-side" />
+          </div>
 
           <div className="lp-col lp-closing">
             <p className="lp-dots" aria-hidden="true">• • •</p>

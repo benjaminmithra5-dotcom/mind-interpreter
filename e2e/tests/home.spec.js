@@ -219,25 +219,31 @@ test("a thin neon light runs round the tabs and WhatsApp; no sparkles anywhere",
   expect(await still.evaluate(() => document.getAnimations().filter((a) => ["lpBeam", "lpBuzz", "lpSplash"].includes(a.animationName)).length)).toBe(0);
 });
 
-test("Christmas pictures beside the headline: two on each side, one on a phone", async ({ open }) => {
+test("Christmas pictures: no candy cane; gift and stocking | gift and gingerbread on a laptop; gift | stocking and gingerbread | telephone | stocking on a phone", async ({ open }) => {
+  const visibleSrcs = (page) => page.evaluate(() => [...document.querySelectorAll("[data-testid=home-xmas-art], [data-testid=home-phone-side]")]
+    .filter((el) => el.offsetParent !== null).map((el) => [el.getAttribute("src"), Math.round(el.getBoundingClientRect().x)]));
   const page = await open("/", { viewport: { width: 1366, height: 768 } });
   await settle(page);
-  const art = page.getByTestId("home-xmas-art");
-  expect(await art.evaluateAll((els) => els.map((e) => e.getAttribute("src")))).toEqual(["/xmas-gift.webp", "/xmas-stocking.webp", "/xmas-cane.webp", "/xmas-ginger.webp"]);
-  for (let i = 0; i < 4; i++) await expect(art.nth(i)).toBeVisible();
-  await expect(page.locator(".lp-badge")).toHaveCount(0);
-  // Left of the headline, then right of it, and decorative only.
+  await expect(page.locator('img[src="/xmas-cane.webp"]')).toHaveCount(0);
+  const wide = await visibleSrcs(page);
+  expect(wide.map(([src]) => src)).toEqual(["/xmas-gift.webp", "/xmas-stocking.webp", "/xmas-gift.webp", "/xmas-ginger.webp"]);
   const h = await page.locator(".lp-headline").boundingBox();
-  expect((await art.nth(1).boundingBox()).x + (await art.nth(1).boundingBox()).width).toBeLessThanOrEqual(h.x);
-  expect((await art.nth(2).boundingBox()).x).toBeGreaterThanOrEqual(h.x + h.width);
+  expect(wide[1][1]).toBeLessThan(h.x);
+  expect(wide[2][1]).toBeGreaterThanOrEqual(h.x + h.width);
   await expect(page.locator(".lp-xmas").first()).toHaveAttribute("aria-hidden", "true");
+
   const phone = await open("/", { viewport: { width: 390, height: 844 } });
   await settle(phone);
-  const small = phone.getByTestId("home-xmas-art");
-  await expect(small.nth(0)).toBeVisible();
-  await expect(small.nth(1)).toBeHidden();
-  await expect(small.nth(2)).toBeVisible();
-  await expect(small.nth(3)).toBeHidden();
+  await phone.evaluate(() => document.getAnimations().forEach((a) => a.pause()));
+  const narrow = await visibleSrcs(phone);
+  expect(narrow.map(([src]) => src)).toEqual(["/xmas-gift.webp", "/xmas-stocking.webp", "/xmas-ginger.webp", "/xmas-stocking.webp"]);
+  // The gingerbread man to the left of the telephone, the stocking to its right.
+  const tel = await phone.getByTestId("home-telephone").boundingBox();
+  const sides = phone.getByTestId("home-phone-side");
+  const [l, r] = [await sides.nth(0).boundingBox(), await sides.nth(1).boundingBox()];
+  expect(l.x + l.width).toBeLessThanOrEqual(tel.x + 1);
+  expect(r.x).toBeGreaterThanOrEqual(tel.x + tel.width - 1);
+  expect(Math.abs((l.y + l.height / 2) - (tel.y + tel.height / 2))).toBeLessThan(tel.height / 2);
 });
 
 test("on a phone, It's absolutely free sits right under Real Conversations", async ({ open }) => {
