@@ -255,3 +255,19 @@ private conversation at /consultation.
 - Wait to debrief until seated somewhere with food; end the day with a small treat (bakery, window booth, garden center).
 - Ask "What do you want to remember from that?" and let her decide where the notes live.
 - Closing image: you someday in the passenger seat, holding your purse or keys in both hands.
+
+## 2026-12-03 · talk-with-elderly-parents-on-phone
+
+- Replace "How are you?" with a narrow present-moment question that asks for a picture (what's out the kitchen window, what was lunch, is the cardinal at the feeder, loudest thing in the house); if the answer is one word, try the next one.
+- Keep a running phone note ("For Mom" / "For Dad") all week of small things to tell them, so the call is an offering, not an interview.
+- When Dad passes the phone to Mom, stop the handoff by name: "Wait, Dad, don't give me to Mom yet. This one's for you."
+- Ask a quiet father a question with a fact in it (snow forecast, who's starting at quarterback).
+- Call at kickoff and watch the game together from two couches; a long call with few words still counts.
+- Draw out old stories with one object, place or ordinary day (first car, next-door neighbors at ten, what their mother did on a rainy Saturday), not "tell me about your childhood."
+- Report back that a story traveled ("I told the kids about the Studebaker, and they made me tell it twice").
+- Let the aches-and-appointments list run once without solving, reflect it in one sentence, then bridge warmly to a new topic ("Okay, enough about the knee. What are you cooking tonight?").
+- Jot down anything that sounds different on a call (a story told twice, confusion about the day, a fall mentioned lightly) and follow up.
+- Keep a continuing long-distance thread: read the same library mystery and compare suspects, grow the same paperwhite bulbs and report heights, race on two copies of one jigsaw puzzle.
+- Give a five-minute warning before hanging up and save the best topic for last.
+- End on a deliberate cliffhanger ("Next time, I want the rest of that summer at the lake").
+- Closing image: retelling a parent's story years later in their exact words, pausing where they paused.
