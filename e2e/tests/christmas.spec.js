@@ -194,3 +194,25 @@ test("no sideways scroll at 390px or 1280px", async ({ open }) => {
     expect(await noSidewaysScroll(page), `${path} at ${width}px`).toBe(true);
   }
 });
+
+test("Christmas music: a green speaker top right turns five carols on and off, remembered; silent on the call pages", async ({ open }) => {
+  const page = await open("/", { viewport: { width: 1366, height: 768 } });
+  const btn = page.getByTestId("music-toggle");
+  await expect(btn).toBeVisible();
+  const b = await btn.boundingBox();
+  expect(1366 - (b.x + b.width)).toBeLessThan(20);
+  expect(b.y).toBeLessThan(70);
+  expect(await btn.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(29, 53, 29)");
+  await expect(btn).toHaveAttribute("aria-pressed", "false");
+  await btn.click();
+  await expect(btn).toHaveAttribute("aria-pressed", "true");
+  await expect(btn).toHaveAttribute("aria-label", "Turn the Christmas music off");
+  await btn.click();
+  await expect(btn).toHaveAttribute("aria-pressed", "false");
+  expect(await page.evaluate(() => localStorage.getItem("christmas-music"))).toBe("off");
+  for (const path of ["/call", "/host"]) {
+    const p = await open(path, { viewport: { width: 1280, height: 800 } });
+    await p.waitForLoadState("load");
+    await expect(p.getByTestId("music-toggle"), path).toHaveCount(0);
+  }
+});
