@@ -104,7 +104,7 @@ test("the telephone sits in the middle, with WhatsApp in place of the dial and R
   const page = await open("/", { viewport: { width: 1366, height: 768 } });
   await settle(page);
   // Measure with the phone still.
-  await page.evaluate(() => document.getAnimations().forEach((a) => { if (["lpBuzz", "lpSplash"].includes(a.animationName)) { a.pause(); a.currentTime = 2000; } }));
+  await page.evaluate(() => document.getAnimations().forEach((a) => { if (["lpBuzz", "lpSplash"].includes(a.animationName)) { a.pause(); a.currentTime = 1800; } }));
   const phone = page.getByTestId("home-telephone");
   await expect(phone.getByRole("img", { name: "A gold vintage telephone with the WhatsApp logo as its dial" })).toHaveAttribute("src", "/telephone.webp");
   await expect(phone.getByRole("img", { name: "Real Conversations" })).toHaveAttribute("src", "/telephone-banner.webp");
@@ -122,12 +122,12 @@ test("the telephone sits in the middle, with WhatsApp in place of the dial and R
   expect(Math.abs(w.width - p.width * 0.229)).toBeLessThan(2);
   const band = await page.getByTestId("poster").getByText("Life Coaching for Seniors", { exact: true }).boundingBox();
   expect(p.y).toBeGreaterThan(band.y + band.height - 1);
-  // A mild buzz every 2.6 seconds (transform only), and the lines splash out with it.
+  // Rings twice every 2 seconds (transform only), and the lines splash out with it.
   const props = await keyframeProps(page);
   expect(props.lpBuzz).toEqual(["transform"]);
   expect(props.lpSplash).toEqual(["opacity", "transform"]);
   const timing = await page.evaluate(() => document.getAnimations().filter((a) => ["lpBuzz", "lpSplash"].includes(a.animationName)).map((a) => [a.animationName, a.effect.getTiming().duration]));
-  expect(timing.sort()).toEqual([["lpBuzz", 2600], ["lpSplash", 2600]]);
+  expect(timing.sort()).toEqual([["lpBuzz", 2000], ["lpSplash", 2000]]);
   // The phone is in the middle of the poster.
   const poster = await page.getByTestId("poster").boundingBox();
   expect(Math.abs(p.x + p.width / 2 - (poster.x + poster.width / 2))).toBeLessThan(4);
