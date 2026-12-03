@@ -1205,6 +1205,18 @@ const HOME_CSS = `
   }
   .lp-tab:hover, .lp-tab[aria-current="page"], .lp-tab[aria-expanded="true"] { background: ${XM.green}; border-color: ${XM.green}; color: ${XM.ivory}; }
   .lp-tab svg { width: 1.25em; height: 1.25em; }
+  /* The tabs keep a readable size of their own: they don't shrink with the
+     rest of the poster. */
+  .lp-poster .lp-tabs { gap: 10px 12px; padding: 2px 0 4px; }
+  .lp-poster .lp-tab { font-size: 15px; min-height: 42px; padding: 0 1.15em; border-width: 1.5px; }
+  @media (max-width: 520px) {
+    .lp-poster .lp-tabs { flex-wrap: nowrap; gap: 6px; }
+    .lp-poster .lp-tab { font-size: clamp(10.5px, 3.15vw, 13px); letter-spacing: 0.05em; min-height: 38px; padding: 0 0.6em; white-space: nowrap; }
+  }
+  @media (max-width: 350px) {
+    .lp-poster .lp-tabs { flex-wrap: wrap; }
+    .lp-poster .lp-tab { font-size: 12px; min-height: 34px; }
+  }
 
   .lp-header { display: flex; align-items: center; justify-content: center; gap: 1em; }
   .lp-photo {
