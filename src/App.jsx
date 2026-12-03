@@ -4327,17 +4327,23 @@ function ChristmasMusic({ view }) {
   const play = () => get().start().then(() => setPlaying(true)).catch(() => {});
   const stop = () => { music.current?.stop(); setPlaying(false); };
 
-  // Start on the first tap or key press, if wanted (not in automated browsers,
-  // so tests and the prerender stay silent unless they press the button).
+  // Plays by itself: straight away where the browser allows sound, otherwise
+  // on the visitor's very first tap, click, scroll-touch or key press
+  // anywhere (browsers keep a page silent until then). It keeps playing
+  // until they turn it off with the speaker. Not in automated browsers, so
+  // tests and the prerender stay silent unless they press the button.
   useEffect(() => {
-    if (silentHere || navigator.webdriver) return undefined;
-    const first = (e) => {
-      if (e.target?.closest?.(".xmas-music")) return;
-      if (wanted() && !music.current?.playing) play();
-      off();
+    if (silentHere || navigator.webdriver || !wanted()) return undefined;
+    const kinds = ["pointerup", "touchend", "click", "mousedown", "keydown"];
+    let done = false;
+    const off = () => kinds.forEach((t) => document.removeEventListener(t, first, true));
+    const attempt = () => {
+      if (done || music.current?.playing || !wanted()) { off(); return; }
+      get().start().then(() => { done = true; setPlaying(true); off(); }).catch(() => {});
     };
-    const off = () => ["pointerdown", "keydown"].forEach((t) => document.removeEventListener(t, first, true));
-    ["pointerdown", "keydown"].forEach((t) => document.addEventListener(t, first, true));
+    function first(e) { if (!e.target?.closest?.(".xmas-music")) attempt(); }
+    kinds.forEach((t) => document.addEventListener(t, first, true));
+    attempt();
     return off;
   }, [silentHere]);
   // Quiet on the call pages and while the browser tab is hidden.

@@ -195,7 +195,7 @@ test("no sideways scroll at 390px or 1280px", async ({ open }) => {
   }
 });
 
-test("Christmas music: a green speaker top right turns five carols on and off, remembered; silent on the call pages", async ({ open }) => {
+test("Christmas music: a green speaker top right turns four carols on and off, remembered; silent on the call pages", async ({ open }) => {
   const page = await open("/", { viewport: { width: 1366, height: 768 } });
   const btn = page.getByTestId("music-toggle");
   await expect(btn).toBeVisible();
@@ -203,13 +203,21 @@ test("Christmas music: a green speaker top right turns five carols on and off, r
   expect(1366 - (b.x + b.width)).toBeLessThan(20);
   expect(b.y).toBeLessThan(70);
   expect(await btn.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(29, 53, 29)");
-  await expect(btn).toHaveAttribute("aria-pressed", "false");
-  await btn.click();
+  // This browser allows sound, so the music plays by itself on arrival.
   await expect(btn).toHaveAttribute("aria-pressed", "true");
   await expect(btn).toHaveAttribute("aria-label", "Turn the Christmas music off");
+  // The speaker turns it off, and it stays off on the next visit.
   await btn.click();
   await expect(btn).toHaveAttribute("aria-pressed", "false");
   expect(await page.evaluate(() => localStorage.getItem("christmas-music"))).toBe("off");
+  await page.reload();
+  await page.locator("body").click({ position: { x: 300, y: 400 } });
+  await page.waitForTimeout(1000);
+  await expect(btn).toHaveAttribute("aria-pressed", "false");
+  // And back on again.
+  await btn.click();
+  await expect(btn).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate(() => localStorage.getItem("christmas-music"))).toBe("on");
   for (const path of ["/call", "/host"]) {
     const p = await open(path, { viewport: { width: 1280, height: 800 } });
     await p.waitForLoadState("load");
