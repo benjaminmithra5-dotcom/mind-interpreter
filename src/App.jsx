@@ -1207,18 +1207,20 @@ const HOME_CSS = `
 
   .lp-header { display: flex; align-items: center; justify-content: center; gap: 1em; }
   .lp-photo {
-    width: 5.6em; height: 5.6em; object-fit: cover; display: block; box-sizing: border-box; flex-shrink: 0;
-    border: 0.3em solid #120C0A; outline: 0.1em solid #120C0A; outline-offset: 0.17em;
+    width: 6.2em; height: 6.2em; object-fit: contain; display: block; box-sizing: border-box; flex-shrink: 0;
+    /* Benjamin cut out of his photo's backdrop, straight on the red. */
   }
   .lp-name { font-family: ${font.poster}; font-weight: 700; font-size: 2.75em; line-height: 1.02; letter-spacing: 0.02em; text-align: left; color: ${XM.ivory}; }
   .lp-name span { display: block; }
   .lp-thickrule { width: 100%; height: 0.5em; border-top: 0.16em solid ${XM.beige}; border-bottom: 0.06em solid ${XM.beige}; box-sizing: border-box; }
   .lp-band {
-    display: inline-flex; align-items: center; justify-content: center; gap: 0.7em; padding: 0.35em 1.5em; background: ${XM.green}; color: ${XM.beige};
-    box-shadow: inset 0 0 0 0.16em ${XM.green}, inset 0 0 0 0.24em ${withAlpha(XM.beige, 0.85)};
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.7em; padding: 0.38em 1.6em; background: ${XM.green}; color: #FFFFFF;
+    box-shadow: inset 0 0 0 0.16em ${XM.green}, inset 0 0 0 0.24em rgba(255, 255, 255, 0.85);
   }
-  .lp-band .txt { font-family: ${font.display}; font-weight: 700; font-size: 1.2em; letter-spacing: 0.18em; text-transform: uppercase; }
-  .lp-band .star { font-size: 0.9em; line-height: 1; }
+  .lp-band .txt { font-family: ${font.display}; font-weight: 700; font-size: 1.42em; letter-spacing: 0.18em; text-transform: uppercase; }
+  .lp-band .star { font-size: 1.1em; line-height: 1; }
+  .lp-poster:not(.wide) .lp-band { padding: 0.38em 1em; gap: 0.5em; }
+  .lp-poster:not(.wide) .lp-band .txt { font-size: 1.2em; letter-spacing: 0.08em; white-space: nowrap; }
 
   /* The telephone: every 2.6 seconds it gives a gentle buzz (with the
      WhatsApp button on it), and the lines splash out around it while it
@@ -1268,10 +1270,10 @@ const HOME_CSS = `
   .lp-headline { font-family: ${font.poster}; font-weight: 700; line-height: 1.05; color: ${XM.ivory}; }
   .lp-headline span { display: block; }
   .lp-headline .big { font-size: 2.2em; }
-  .lp-headline .small { font-family: ${font.display}; font-weight: 600; font-size: 1.1em; letter-spacing: 0.14em; text-transform: uppercase; margin-top: 0.3em; color: ${XM.beige}; }
+  .lp-headline .small { font-family: ${font.display}; font-weight: 600; font-size: 1.1em; letter-spacing: 0.14em; text-transform: uppercase; margin-top: 0.3em; color: #FFFFFF; }
   .lp-text { max-width: 35em; font-size: 1.12em; font-weight: 500; line-height: 1.4; color: ${XM.ivory}; }
   .lp-free { width: min(100%, 33em); box-sizing: border-box; padding: 0.45em 0.4em; border-top: 1px solid ${XM.beige}; border-bottom: 1px solid ${XM.beige}; display: flex; flex-direction: column; gap: 0.15em; }
-  .lp-free strong { font-family: ${font.display}; font-weight: 700; font-size: 1.45em; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1.15; color: ${XM.beige}; }
+  .lp-free strong { font-family: ${font.display}; font-weight: 700; font-size: 1.45em; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1.15; color: #FFFFFF; }
   .lp-free span { font-style: italic; font-size: 1.12em; font-weight: 500; line-height: 1.35; color: ${XM.ivory}; }
   .lp-welcome { padding: 0.35em 1.3em; background: ${XM.green}; color: ${XM.beige}; font-family: ${font.display}; font-weight: 600; font-size: 1.05em; letter-spacing: 0.12em; text-transform: uppercase; }
   .lp-welcome b { font-family: ${font.body}; font-weight: 400; }
@@ -1426,7 +1428,7 @@ function HomeScreen() {
         </nav>
 
         <div className="lp-header">
-          <img src="/benjamin-mithra.jpg" alt="Benjamin Mithra" width="360" height="360" className="lp-photo" data-testid="home-photo" />
+          <img src="/benjamin-mithra-cutout.webp" alt="Benjamin Mithra" width="600" height="600" className="lp-photo" data-testid="home-photo" />
           <h1 id="hm-title" className="lp-name"><span>Benjamin</span> <span>Mithra</span></h1>
         </div>
         <div className="lp-thickrule" aria-hidden="true" />
@@ -1461,7 +1463,7 @@ function HomeScreen() {
         <p className="lp-welcome">You're welcome here. <b aria-label="heart">♥</b></p>
 
         <div className="lp-actions">
-          <button type="button" className="lp-btn lp-btn-solid lp-write" onClick={openForm} aria-haspopup="dialog" data-testid="home-write-to-me">
+          <button type="button" className="lp-btn lp-btn-solid lp-write lp-neon" style={{ "--d": "-1.2s" }} onClick={openForm} aria-haspopup="dialog" data-testid="home-write-to-me">
             <span className="lp-star" aria-hidden="true">★</span>Write to me<span className="lp-star" aria-hidden="true">★</span>
           </button>
           <div className="lp-row">

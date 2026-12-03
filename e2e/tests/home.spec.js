@@ -162,11 +162,28 @@ test("Brain Games is inside Mind Exercises, not a tab of its own", async ({ open
   await expect(page.getByRole("link", { name: /Chess/i }).first()).toBeVisible();
 });
 
+test("white type, a bigger Life Coaching band, neon round Write to me", async ({ open }) => {
+  const page = await open("/", { viewport: { width: 1366, height: 768 } });
+  await settle(page);
+  for (const sel of [".lp-headline .small", ".lp-free strong", ".lp-band"]) {
+    expect(await page.locator(sel).evaluate((el) => getComputedStyle(el).color), sel).toBe("rgb(255, 255, 255)");
+  }
+  await expect(page.getByText("Life Coaching for Seniors", { exact: true })).toHaveCSS("font-size", /px/);
+  const band = await page.locator(".lp-band .txt").evaluate((el) => parseFloat(getComputedStyle(el).fontSize) / parseFloat(getComputedStyle(el.closest(".lp-poster")).fontSize));
+  expect(band).toBeCloseTo(1.42, 2);
+  await expect(page.getByTestId("home-write-to-me")).toHaveClass(/lp-neon/);
+  // On a phone the band stays on one line.
+  const phone = await open("/", { viewport: { width: 360, height: 740 } });
+  await settle(phone);
+  expect(await phone.locator(".lp-band .txt").evaluate((el) => el.getClientRects().length)).toBe(1);
+  expect(await phone.locator(".lp-band").evaluate((el) => el.offsetHeight < 2.2 * parseFloat(getComputedStyle(el.querySelector(".txt")).fontSize))).toBe(true);
+});
+
 test("the new colour photo, and a thin black outline on the lettering and pictures", async ({ open }) => {
   const page = await open("/", { viewport: { width: 1366, height: 768 } });
   await settle(page);
   const photo = page.getByTestId("home-photo");
-  await expect(photo).toHaveAttribute("src", "/benjamin-mithra.jpg");
+  await expect(photo).toHaveAttribute("src", "/benjamin-mithra-cutout.webp");
   expect(await photo.evaluate((el) => getComputedStyle(el).filter)).toBe("none");
   expect(await photo.evaluate((el) => el.naturalWidth)).toBe(600);
   for (const sel of ["#hm-title", ".lp-headline", ".lp-text", ".lp-band", ".lp-btn"]) {
@@ -187,7 +204,7 @@ test("a thin neon light runs round the tabs and WhatsApp; no sparkles anywhere",
   const props = await keyframeProps(page);
   expect(props.lpBeam).toEqual(["--lp-beam"]);
   for (const gone of ["lpGlow", "lpTwinkle", "lpHalo"]) expect(props[gone]).toBeUndefined();
-  expect(await page.evaluate(() => document.getAnimations().filter((a) => a.animationName === "lpBeam").length)).toBe(5);
+  expect(await page.evaluate(() => document.getAnimations().filter((a) => a.animationName === "lpBeam").length)).toBe(6);
   // The neon is a thin ring: the tab keeps its size and place.
   const tab = poster.getByRole("link", { name: "Articles", exact: true });
   const b1 = await tab.boundingBox();
@@ -248,7 +265,8 @@ test("Benjamin's picture in a square black frame, next to his name", async ({ op
   const h = await page.locator("#hm-title").boundingBox();
   expect(Math.abs(p.width - p.height)).toBeLessThan(1);
   expect(p.x + p.width).toBeLessThanOrEqual(h.x);
-  expect(await photo.evaluate((el) => [getComputedStyle(el).borderTopStyle, getComputedStyle(el).borderTopColor])).toEqual(["solid", "rgb(18, 12, 10)"]);
+  // Cut out of its green backdrop, with no frame.
+  expect(await photo.evaluate((el) => [getComputedStyle(el).borderTopStyle, getComputedStyle(el).outlineStyle])).toEqual(["none", "none"]);
 });
 
 test("the whole poster fits the screen with no scrolling, on laptops and phones", async ({ open }) => {
