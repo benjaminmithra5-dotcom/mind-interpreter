@@ -1247,7 +1247,8 @@ const HOME_CSS = `
   .lp-wa {
     position: absolute; left: 50.1%; top: 38.8%; width: 24.6%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; box-sizing: border-box;
     display: flex; align-items: center; justify-content: center; color: #FFFFFF; background: #25D366;
-    box-shadow: 0 0 0 0.16em ${XM.beige}, 0 0 0 0.3em #128C7E; transition: background 0.15s ease;
+    /* The dial's ring, in forest green. */
+    box-shadow: 0 0 0 0.16em #1F4A2C, 0 0 0 0.3em #128C7E; transition: background 0.15s ease;
   }
   .lp-wa:hover { background: #20BD5A; }
   .lp-wa svg { width: 56%; height: 56%; }
@@ -1324,8 +1325,13 @@ const HOME_CSS = `
     -webkit-text-stroke: 0.09em #000; paint-order: stroke fill;
   }
   .lp-text, .lp-free span, .lp-footer { -webkit-text-stroke-width: 0.06em; }
-  .lp-phone img, .lp-xmas img {
+  .lp-xmas img {
     filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000);
+  }
+  /* The telephone: champagne-gold body, ivory handset, forest-green base and
+     dial ring, outlined in dark vintage brown. */
+  .lp-phone img {
+    filter: drop-shadow(1px 0 0 #3A2314) drop-shadow(-1px 0 0 #3A2314) drop-shadow(0 1px 0 #3A2314) drop-shadow(0 -1px 0 #3A2314);
   }
   @media (prefers-reduced-motion: reduce) {
     .lp-phone-sparks, .lp-phone-buzz { animation: none; opacity: 1; transform: none; }

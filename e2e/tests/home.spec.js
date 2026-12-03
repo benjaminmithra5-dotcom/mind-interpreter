@@ -189,9 +189,13 @@ test("the new colour photo, and a thin black outline on the lettering and pictur
   for (const sel of ["#hm-title", ".lp-headline", ".lp-text", ".lp-band", ".lp-btn"]) {
     expect(await page.locator(sel).first().evaluate((el) => [getComputedStyle(el).webkitTextStrokeColor, getComputedStyle(el).paintOrder]), sel).toEqual(["rgb(0, 0, 0)", "stroke"]); // "stroke" = stroke under the fill
   }
-  for (const sel of [".lp-phone img", ".lp-xmas img"]) {
-    expect(await page.locator(sel).first().evaluate((el) => getComputedStyle(el).filter), sel).toContain("drop-shadow(rgb(0, 0, 0) 1px 0px 0px)");
-  }
+  expect(await page.locator(".lp-xmas img").first().evaluate((el) => getComputedStyle(el).filter)).toContain("drop-shadow(rgb(0, 0, 0) 1px 0px 0px)");
+  // The telephone is outlined in dark vintage brown, and WhatsApp keeps its green with a forest-green dial ring and the neon.
+  expect(await page.locator(".lp-phone img").first().evaluate((el) => getComputedStyle(el).filter)).toContain("drop-shadow(rgb(58, 35, 20) 1px 0px 0px)");
+  const wa = page.getByTestId("home-whatsapp");
+  expect(await wa.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(37, 211, 102)");
+  expect(await wa.evaluate((el) => getComputedStyle(el).boxShadow)).toContain("rgb(31, 74, 44)");
+  await expect(wa).toHaveClass(/lp-neon/);
 });
 
 test("a thin neon light runs round the tabs and WhatsApp; no sparkles anywhere", async ({ open }) => {
