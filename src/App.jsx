@@ -1336,10 +1336,10 @@ const HOME_CSS = `
   }
 `;
 
-// Christmas pictures from Benjamin's woodcut sheet, in the palette's beige, beside the
+// Christmas pictures from Benjamin's woodcut sheet, filled in ivory with dark lines (so the red page never shows through them), beside the
 // headline: two on each side (one on a phone).
 const XMAS_ART = {
-  gift: { w: 231, h: 249 }, stocking: { w: 194, h: 271 }, cane: { w: 142, h: 264 }, ginger: { w: 224, h: 262 },
+  gift: { w: 231, h: 249 }, stocking: { w: 194, h: 272 }, cane: { w: 142, h: 264 }, ginger: { w: 224, h: 264 },
 };
 function LpXmasArt({ pics }) {
   return (
