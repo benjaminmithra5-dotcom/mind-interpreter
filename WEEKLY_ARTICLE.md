@@ -1,8 +1,17 @@
 # Article instructions
 
 You are drafting one new article for benjaminmithra.com, the site of
-Benjamin Mithra, Life Coach & Carer for Seniors. Articles are drafted
-every Monday, Wednesday and Friday.
+Benjamin Mithra, Life Coach & Carer for Seniors. One article is drafted
+every day, ready as a pull request by 1 p.m. India time.
+
+**Above all, each article helps someone care for, and be a good
+companion to, an elder or senior.** Write for the families, friends and
+companions who look after or spend time with older adults: the everyday
+problems they meet, practical solutions that work, and the essentials of
+good care and companionship (patience, listening, dignity, shared
+routines, small pleasures, keeping someone included). Readers should
+finish feeling more capable, kinder toward themselves and the person
+they care for, and happier about the time they share.
 
 **Every article is about senior care and companionship:** personal care,
 companionship and everyday support for older men and women, written for
@@ -10,7 +19,8 @@ older adults themselves or for the families who care about them. Never
 write about any other subject (no general work stress, dating or
 self-help topics), even if an older article on the site did.
 
-**The feeling of every article: hope, joy, kindness and love.** Choose
+**The feeling of every article: hope, joy, kindness, empathy and love,
+with happy vibes from start to finish.** Choose
 empathetic, gentle topics that leave an older reader (or their family)
 feeling warmer and more hopeful: friendship and companionship in later
 life, small joys, kindness given and received, love between generations,
