@@ -236,8 +236,8 @@ test("Christmas pictures: no candy cane; gift and stocking | gift and gingerbrea
   await settle(phone);
   await phone.evaluate(() => document.getAnimations().forEach((a) => a.pause()));
   const narrow = await visibleSrcs(phone);
-  expect(narrow.map(([src]) => src)).toEqual(["/xmas-gift.webp", "/xmas-stocking.webp", "/xmas-ginger.webp", "/xmas-stocking.webp"]);
-  // The gingerbread man to the left of the telephone, the stocking to its right.
+  expect(narrow.map(([src]) => src)).toEqual(["/xmas-gift.webp", "/xmas-stocking.webp", "/xmas-ginger.webp", "/xmas-gift.webp"]);
+  // The gingerbread man to the left of the telephone, a gift to its right.
   const tel = await phone.getByTestId("home-telephone").boundingBox();
   const sides = phone.getByTestId("home-phone-side");
   const [l, r] = [await sides.nth(0).boundingBox(), await sides.nth(1).boundingBox()];

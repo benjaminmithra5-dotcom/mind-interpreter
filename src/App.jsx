@@ -1269,11 +1269,11 @@ const HOME_CSS = `
   .lp-xmas .narrow-only { display: none; }
   .lp-poster:not(.wide) .lp-xmas .wide-only { display: none; }
   .lp-poster:not(.wide) .lp-xmas .narrow-only { display: block; }
-  /* On a phone, a gingerbread man and a stocking either side of the telephone. */
+  /* On a phone, a gingerbread man and a gift either side of the telephone. */
   .lp-phone-row { display: contents; }
   .lp-phone-side { display: none; }
   /* The headline row and the telephone row share the same two 4em side
-     columns, so the cookie and stocking sit straight under the gift and
+     columns, so the cookie and gift sit straight under the gift and
      stocking above them. */
   .lp-poster:not(.wide) .lp-headrow { grid-template-columns: 4em minmax(0, 1fr) 4em; }
   .lp-poster:not(.wide) .lp-xmas { justify-content: center; }
@@ -1472,7 +1472,7 @@ function HomeScreen() {
               </div>
               <img className="lp-phone-banner" src="/telephone-banner.webp" alt="Real Conversations" width="760" height="530" />
             </figure>
-            <img className="lp-phone-side" src="/xmas-stocking.webp" alt="" aria-hidden="true" width={XMAS_ART.stocking.w} height={XMAS_ART.stocking.h} data-testid="home-phone-side" />
+            <img className="lp-phone-side" src="/xmas-gift.webp" alt="" aria-hidden="true" width={XMAS_ART.gift.w} height={XMAS_ART.gift.h} data-testid="home-phone-side" />
           </div>
 
           <div className="lp-col lp-closing">
