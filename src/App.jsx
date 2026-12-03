@@ -1272,9 +1272,14 @@ const HOME_CSS = `
   /* On a phone, a gingerbread man and a stocking either side of the telephone. */
   .lp-phone-row { display: contents; }
   .lp-phone-side { display: none; }
-  .lp-poster:not(.wide) .lp-phone-row { display: flex; order: -2; align-items: center; justify-content: center; gap: 0.5em; }
-  .lp-poster:not(.wide) .lp-phone-side { display: block; height: 4.2em; width: auto; }
-  .lp-poster:not(.wide) .lp-xmas img { height: 4em; }
+  /* The headline row and the telephone row share the same two 4em side
+     columns, so the cookie and stocking sit straight under the gift and
+     stocking above them. */
+  .lp-poster:not(.wide) .lp-headrow { grid-template-columns: 4em minmax(0, 1fr) 4em; }
+  .lp-poster:not(.wide) .lp-xmas { justify-content: center; }
+  .lp-poster:not(.wide) .lp-phone-row { display: grid; order: -2; grid-template-columns: 4em minmax(0, 1fr) 4em; gap: 0.6em; align-items: center; justify-items: center; width: 100%; }
+  .lp-poster:not(.wide) .lp-phone-side { display: block; height: 4em; width: auto; max-width: 100%; }
+  .lp-poster:not(.wide) .lp-xmas img { height: 4em; max-width: 4em; object-fit: contain; }
   .lp-headline { font-family: ${font.poster}; font-weight: 700; line-height: 1.05; color: ${XM.ivory}; }
   .lp-headline span { display: block; }
   .lp-headline .big { font-size: 2.2em; }

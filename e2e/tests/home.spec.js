@@ -244,6 +244,11 @@ test("Christmas pictures: no candy cane; gift and stocking | gift and gingerbrea
   expect(l.x + l.width).toBeLessThanOrEqual(tel.x + 1);
   expect(r.x).toBeGreaterThanOrEqual(tel.x + tel.width - 1);
   expect(Math.abs((l.y + l.height / 2) - (tel.y + tel.height / 2))).toBeLessThan(tel.height / 2);
+  // And straight under the gift and stocking beside the headline.
+  const tops = phone.locator(".lp-xmas .narrow-only");
+  const [tl, tr] = [await tops.nth(0).boundingBox(), await tops.nth(1).boundingBox()];
+  expect(Math.abs((tl.x + tl.width / 2) - (l.x + l.width / 2))).toBeLessThan(1.5);
+  expect(Math.abs((tr.x + tr.width / 2) - (r.x + r.width / 2))).toBeLessThan(1.5);
 });
 
 test("on a phone, It's absolutely free sits right under Real Conversations", async ({ open }) => {
