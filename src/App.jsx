@@ -4,6 +4,7 @@ import * as Tone from "tone";
 import { marked } from "marked";
 import { parseArticle, sortArticles, formatArticleDate } from "./articleFormat.js";
 import { CallPage } from "./call/CallPage.jsx";
+import { createChristmasMusic } from "./christmasMusic.js";
 import { HostPage } from "./call/HostPage.jsx";
 
 // =================================================================
@@ -4288,6 +4289,82 @@ function WhatsAppFloat() {
   );
 }
 
+// =================================================================
+// Christmas music: five old carols, softly, round and round. It's on unless
+// the visitor turned it off (remembered on this device); browsers only let
+// sound start after a tap or key press, so it begins on the first one. The
+// green speaker button in the top-right corner turns it off and on. It
+// stays silent on the Talk now pages, where people are on a call.
+// =================================================================
+const MUSIC_KEY = "christmas-music";
+const MUSIC_CSS = `
+  .xmas-music {
+    position: fixed; top: calc(26px + env(safe-area-inset-top, 0px)); right: 14px; z-index: 110;
+    width: 38px; height: 38px; border-radius: 50%; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    background: #1D351D; color: #F8EEDF; border: 1.5px solid #E6BE9A; box-shadow: 0 3px 10px rgba(30, 0, 6, 0.35);
+    transition: background 0.15s ease;
+  }
+  .xmas-music:hover { background: #325632; }
+  .xmas-music:focus-visible { outline: 2px solid #F8EEDF; outline-offset: 3px; }
+  .xmas-music svg { width: 20px; height: 20px; }
+  @media (max-width: 600px) { .xmas-music { top: calc(4px + env(safe-area-inset-top, 0px)); right: 6px; width: 32px; height: 32px; } .xmas-music svg { width: 17px; height: 17px; } }
+`;
+function SpeakerIcon({ on }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor" />
+      {on ? <path d="M15.5 9.2a4 4 0 0 1 0 5.6 M18 6.8a7.4 7.4 0 0 1 0 10.4" /> : <path d="M16 9.5l5 5 M21 9.5l-5 5" />}
+    </svg>
+  );
+}
+function ChristmasMusic({ view }) {
+  const music = useRef(null);
+  const [playing, setPlaying] = useState(false);
+  const silentHere = view === "call" || view === "host";
+  const wanted = () => { try { return localStorage.getItem(MUSIC_KEY) !== "off"; } catch { return true; } };
+  const save = (on) => { try { localStorage.setItem(MUSIC_KEY, on ? "on" : "off"); } catch { /* not remembered */ } };
+  const get = () => (music.current ||= createChristmasMusic());
+  const play = () => get().start().then(() => setPlaying(true)).catch(() => {});
+  const stop = () => { music.current?.stop(); setPlaying(false); };
+
+  // Start on the first tap or key press, if wanted (not in automated browsers,
+  // so tests and the prerender stay silent unless they press the button).
+  useEffect(() => {
+    if (silentHere || navigator.webdriver) return undefined;
+    const first = (e) => {
+      if (e.target?.closest?.(".xmas-music")) return;
+      if (wanted() && !music.current?.playing) play();
+      off();
+    };
+    const off = () => ["pointerdown", "keydown"].forEach((t) => document.removeEventListener(t, first, true));
+    ["pointerdown", "keydown"].forEach((t) => document.addEventListener(t, first, true));
+    return off;
+  }, [silentHere]);
+  // Quiet on the call pages and while the browser tab is hidden.
+  useEffect(() => { if (silentHere) stop(); }, [silentHere]);
+  useEffect(() => {
+    const vis = () => {
+      if (document.hidden) { if (music.current?.playing) { music.current.stop(); music.current.resumeLater = true; } }
+      else if (music.current?.resumeLater) { music.current.resumeLater = false; if (!silentHere) play(); }
+    };
+    document.addEventListener("visibilitychange", vis);
+    return () => document.removeEventListener("visibilitychange", vis);
+  }, [silentHere]);
+  useEffect(() => () => music.current?.stop(), []);
+
+  if (silentHere) return null;
+  const toggle = () => { if (playing) { stop(); save(false); } else { save(true); play(); } };
+  return (
+    <>
+      <style>{MUSIC_CSS}</style>
+      <button type="button" className="xmas-music" onClick={toggle} aria-pressed={playing}
+        aria-label={playing ? "Turn the Christmas music off" : "Play Christmas music"} title={playing ? "Music on (tap to turn off)" : "Music off (tap to play)"} data-testid="music-toggle">
+        <SpeakerIcon on={playing} />
+      </button>
+    </>
+  );
+}
+
 function GuideDog({ view }) {
   const location = useLocation();
   const [ready, setReady] = useState(false);
@@ -5338,6 +5415,7 @@ export default function App() {
         <GuideDog view={view} />
         {CHRISTMAS_THEME && <Snowman />}
         <WhatsAppFloat />
+        {CHRISTMAS_THEME && <ChristmasMusic view={view} />}
       </div>
     </ThemeContext.Provider>
   );
