@@ -271,3 +271,20 @@ private conversation at /consultation.
 - Give a five-minute warning before hanging up and save the best topic for last.
 - End on a deliberate cliffhanger ("Next time, I want the rest of that summer at the lake").
 - Closing image: retelling a parent's story years later in their exact words, pausing where they paused.
+
+## 2026-12-05 · christmas-decorating-elderly-parents
+
+- Ask "If we only put out three things this year, which three would make it feel like Christmas?"; those come out first, everything else is a bonus.
+- Ask where they sit most in the evenings and decorate the view from that chair first.
+- Bring bins down and test every strand of lights alone the day before, so the shared day isn't spent untangling.
+- Ladder work goes to a younger helper with someone holding the base; give a dad who used to do the roof lights the inspector job (straightness of the line, where the star goes).
+- Tape cords along the baseboard to keep walkways clear.
+- Unpacking table at sitting height with coffee and carols; the parent unwraps seated while you carry pieces to their places.
+- Ask "Where did this one come from?" and write the answer on a small paper tag tied to the ornament hook.
+- Keep their Christmas layout exactly, even where you'd do it differently; ask "Where does this go?" and don't modernize.
+- Decorate over several short visits, one room at a time, stopping while it's still fun.
+- End each session with overhead lights off, new decorations on, and ten minutes sitting together with a warm drink, no tidying.
+- From far away: a neighbor or grandchild brings down the three-things bin, and the parent shows each piece on a video call.
+- Pack in January for next year: an "Open First" bin with the essentials and story tags, lighter bins, lights wound on cardboard, discard only with the parent's yes.
+- If they say "not this year," offer the smaller version (Open First bin, door wreath, tabletop tree by their chair) or a neighborhood light drive with cocoa.
+- Closing image: finding a tag in her handwriting ("Our first apartment, 1971") and hanging it where she always did.
