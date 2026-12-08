@@ -271,3 +271,21 @@ private conversation at /consultation.
 - Give a five-minute warning before hanging up and save the best topic for last.
 - End on a deliberate cliffhanger ("Next time, I want the rest of that summer at the lake").
 - Closing image: retelling a parent's story years later in their exact words, pausing where they paused.
+
+## 2026-12-04 · help-elderly-father-shave
+
+- See the shave as his line between night and day, the first job that says he's in charge of his face and his day.
+- Ask him "Who taught you to shave?"
+- Mention a missed patch only privately, briefly and as a peer ("same place I always miss").
+- Offer help with one part, not the whole shave ("Want me to get the tricky bit under your chin?").
+- Let him direct the shave as the expert on his own face (which way the beard grows, how close, where he starts); you're the hands.
+- Choose an unhurried midmorning moment, never the rush before an appointment.
+- Fix the setup so he can keep shaving himself: a sturdy chair at the sink, a lighted magnifying mirror at seated eye level, a thick-handled razor, an electric shaver offered as an extra.
+- Introduce new equipment as an addition, not an announcement ("I got one for my place and bought two").
+- At-home barber ritual: dryer-warmed damp towel, his radio station, his own shaving cream and aftershave.
+- Sit in front of him at his level, say what's coming before each touch, stop the moment anything stings.
+- Hand him the mirror at the end so he has the last look and can go over a spot himself.
+- Monthly old-style barbershop hot-towel shave, with you in the next chair getting your own haircut.
+- If he's stopped shaving, ask whether the beard is on purpose; if he likes it, help keep it neat with a trimmer.
+- If it comes with wider changes (skipped showers, same shirt, lost interest), look at the whole picture and talk to his doctor.
+- Closing image: his aftershave lingering on your hands all afternoon.
